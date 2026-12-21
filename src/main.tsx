@@ -7,6 +7,10 @@ import '@fontsource/figtree/500.css';
 import '@fontsource/jetbrains-mono/400.css';
 import './styles/app.css';
 import App from './App.tsx';
+import { applyTheme, getInitialTheme } from './engines/theme';
+
+// Apply device-preferred (or saved) Ribbon colourway before first paint
+applyTheme(getInitialTheme().theme, false);
 
 // Generate Ribbon's subtle 160px procedural grain texture tile once on startup
 function installProceduralGrain(): void {

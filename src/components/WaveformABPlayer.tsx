@@ -21,6 +21,14 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(media.durationSeconds || 0);
   const [muted, setMuted] = useState(false);
+  const [themeTick, setThemeTick] = useState(0);
+
+  // Re-draw canvas colors immediately on theme switch
+  useEffect(() => {
+    const obs = new MutationObserver(() => setThemeTick((t) => t + 1));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  }, []);
 
   const origMediaRef = useRef<HTMLVideoElement | HTMLAudioElement | null>(null);
   const cleanAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -81,6 +89,8 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
     const accentColor = styles.getPropertyValue('--color-accent').trim();
     const accentSoft = styles.getPropertyValue('--color-accent-soft').trim();
     const inkColor = styles.getPropertyValue('--color-ink').trim();
+    const ghostFill = styles.getPropertyValue('--color-wave-ghost').trim();
+    const origFill = styles.getPropertyValue('--color-wave-orig-fill').trim();
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -137,15 +147,15 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
 
       // Quiet ghost envelope of the inactive track
       traceEnvelope(ghostPeaks);
-      ctx.fillStyle = 'rgba(130, 146, 175, 0.14)';
+      ctx.fillStyle = ghostFill;
       ctx.fill();
       ctx.strokeStyle = ruleColor;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Active smooth envelope in Ribbon amber (Cleaned) or cool ink (Original)
+      // Active smooth envelope in Ribbon accent (Cleaned) or neutral ink (Original)
       traceEnvelope(activePeaks);
-      ctx.fillStyle = mode === 'cleaned' ? accentSoft : 'rgba(220, 224, 232, 0.14)';
+      ctx.fillStyle = mode === 'cleaned' ? accentSoft : origFill;
       ctx.fill();
       ctx.strokeStyle = mode === 'cleaned' ? accentColor : mutedColor;
       ctx.lineWidth = 1.25;
@@ -165,7 +175,7 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
     ctx.beginPath();
     ctx.arc(px, midY, 4, 0, Math.PI * 2);
     ctx.fill();
-  }, [result, mode, currentTime, duration]);
+  }, [result, mode, currentTime, duration, themeTick]);
 
   // Smooth playhead animation loop while playing
   useEffect(() => {

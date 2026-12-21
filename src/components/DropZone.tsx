@@ -3,6 +3,7 @@ import { FileAudio, FileVideo, Upload, X, FlaskConical } from 'lucide-react';
 import { ACCEPT_ATTRIBUTE, SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from '../engines/engineRegistry';
 import { formatBytes } from '../engines/cache';
 import { AmbientCanvas } from './AmbientCanvas';
+import { SampleShowcase } from './SampleShowcase';
 import type { MediaFileInfo } from '../types/media';
 
 interface DropZoneProps {
@@ -137,43 +138,47 @@ export const DropZone: React.FC<DropZoneProps> = ({
           e.target.value = '';
         }}
       />
-      <div className="dropzone-inner">
-        <div className="dropzone-icon" aria-hidden="true">
-          <Upload size={26} strokeWidth={1.4} />
-        </div>
-        <h1 className="dropzone-title">Hush the noise, mux it back.</h1>
-        <p className="dropzone-copy">
-          Drop an audio or video recording to clean it on this device. No uploads, no video re-encoding.
-        </p>
-        <div className="dropzone-actions">
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={disabled}
-            onClick={() => inputRef.current?.click()}
-          >
-            Choose audio or video
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary"
-            disabled={disabled}
-            onClick={onGenerateTestClip}
-          >
-            <FlaskConical size={16} strokeWidth={1.5} aria-hidden="true" />
-            Generate test clip
-          </button>
-        </div>
-        <dl className="format-list">
-          <div>
-            <dt>Audio</dt>
-            <dd>{SUPPORTED_AUDIO_EXTENSIONS.join(', ')}</dd>
+      <div className="hero-split">
+        <div className="dropzone-inner">
+          <div className="dropzone-icon" aria-hidden="true">
+            <Upload size={26} strokeWidth={1.4} />
           </div>
-          <div>
-            <dt>Video</dt>
-            <dd>{SUPPORTED_VIDEO_EXTENSIONS.join(', ')}</dd>
+          <h1 className="dropzone-title">Hush the noise, mux it back.</h1>
+          <p className="dropzone-copy">
+            Drop an audio or video recording to clean it on this device. No uploads, no video re-encoding.
+          </p>
+          <div className="dropzone-actions">
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={disabled}
+              onClick={() => inputRef.current?.click()}
+            >
+              Choose audio or video
+            </button>
+            <button
+              type="button"
+              className="btn btn--secondary"
+              disabled={disabled}
+              onClick={onGenerateTestClip}
+            >
+              <FlaskConical size={16} strokeWidth={1.5} aria-hidden="true" />
+              Generate test clip
+            </button>
           </div>
-        </dl>
+          <dl className="format-list">
+            <div>
+              <dt>Audio</dt>
+              <dd>{SUPPORTED_AUDIO_EXTENSIONS.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Video</dt>
+              <dd>{SUPPORTED_VIDEO_EXTENSIONS.join(', ')}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <SampleShowcase />
       </div>
     </section>
   );

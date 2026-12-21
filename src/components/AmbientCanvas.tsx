@@ -54,7 +54,7 @@ export const AmbientCanvas: React.FC = () => {
     const readColors = () => {
       const s = getComputedStyle(document.documentElement);
       return {
-        ink: s.getPropertyValue('--color-ink').trim(),
+        streak: s.getPropertyValue('--color-streak').trim(),
         accent: s.getPropertyValue('--color-accent').trim(),
         horizon: s.getPropertyValue('--color-horizon').trim(),
         paper: s.getPropertyValue('--color-paper').trim(),
@@ -88,7 +88,7 @@ export const AmbientCanvas: React.FC = () => {
     };
 
     const drawFrame = (advance: boolean) => {
-      const { accent, horizon, paper } = readColors();
+      const { streak, accent, horizon, paper } = readColors();
       ctx.clearRect(0, 0, width, height);
 
       // Soft dusk horizon band feathered smoothly into the ground
@@ -115,7 +115,7 @@ export const AmbientCanvas: React.FC = () => {
       }
 
       // Fine slow acoustic light streaks
-      ctx.strokeStyle = 'rgba(215, 224, 240, 1)';
+      ctx.strokeStyle = streak;
       ctx.lineWidth = 1;
       for (const st of streaks) {
         if (advance) {
@@ -162,10 +162,20 @@ export const AmbientCanvas: React.FC = () => {
         : null;
     observer?.observe(canvas);
 
+    // Repaint immediately when theme flips between light and dark
+    const themeObserver = new MutationObserver(() => {
+      if (prefersReduced || !visible) drawFrame(false);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     window.addEventListener('resize', resize);
     return () => {
       window.removeEventListener('resize', resize);
       observer?.disconnect();
+      themeObserver.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react';
+import { Moon, ShieldCheck, Sun, Trash2, TriangleAlert } from 'lucide-react';
 import { DropZone } from './components/DropZone';
 import { ModelSelector } from './components/ModelSelector';
 import { ControlsBar } from './components/ControlsBar';
@@ -16,7 +16,8 @@ import { MODEL_SPECS } from './engines/engineRegistry';
 import { createRemoteStudioEngine } from './engines/remoteStudioHook';
 import { generateSyntheticNoisyClip } from './engines/testClip';
 import { detectWebGpu } from './engines/webGpu';
-import { initUiSounds, setUiSoundsMuted, uiSound } from './engines/uiSounds';
+import { initUiSounds, uiSound } from './engines/uiSounds';
+import { applyTheme, getInitialTheme, type AppTheme } from './engines/theme';
 import type {
   AudioMetrics,
   CacheStatus,
@@ -65,7 +66,9 @@ export const App: React.FC = () => {
   const [result, setResult] = useState<ProcessingResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [remuxError, setRemuxError] = useState<string | null>(null);
-  const [uiMuted, setUiMuted] = useState<boolean>(() => initUiSounds());
+  const [themeState, setThemeState] = useState<{ theme: AppTheme; isManual: boolean }>(() =>
+    getInitialTheme()
+  );
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -86,6 +89,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    initUiSounds();
     void detectWebGpu().then(setWebGpu);
     void refreshCacheStatuses();
     return () => {
@@ -93,6 +97,18 @@ export const App: React.FC = () => {
       workerRef.current = null;
     };
   }, [refreshCacheStatuses]);
+
+  // Keep theme synced with OS preference until the user picks one explicitly
+  useEffect(() => {
+    applyTheme(themeState.theme, themeState.isManual);
+    if (themeState.isManual || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (ev: MediaQueryListEvent) => {
+      setThemeState({ theme: ev.matches ? 'dark' : 'light', isManual: false });
+    };
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, [themeState]);
 
   // Revoke object URLs on unmount/replacement to avoid leaking large video/audio blobs
   useEffect(() => {
@@ -163,14 +179,14 @@ export const App: React.FC = () => {
     await refreshCacheStatuses();
   }, [refreshCacheStatuses]);
 
-  const handleToggleUiSounds = useCallback(() => {
-    const nextMuted = !uiMuted;
-    setUiSoundsMuted(nextMuted);
-    setUiMuted(nextMuted);
-    if (!nextMuted) {
-      uiSound.toggle(true);
-    }
-  }, [uiMuted]);
+  const handleToggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next: AppTheme = prev.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+      uiSound.toggle(next === 'dark');
+      return { theme: next, isManual: true };
+    });
+  }, []);
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true;
@@ -415,25 +431,23 @@ export const App: React.FC = () => {
                 <span className="num">Clear cache ({formatBytes(totalCachedBytes)})</span>
               </button>
             )}
-            <button
-              type="button"
-              className="btn btn--ghost btn--compact"
-              onClick={handleToggleUiSounds}
-              aria-pressed={!uiMuted}
-              aria-label={uiMuted ? 'Enable interface sounds' : 'Mute interface sounds'}
-              title={uiMuted ? 'UI sounds muted (tiks)' : 'UI sounds on (tiks)'}
-            >
-              {uiMuted ? (
-                <BellOff size={14} strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Bell size={14} strokeWidth={1.5} aria-hidden="true" />
-              )}
-              <span>{uiMuted ? 'UI muted' : 'UI sounds'}</span>
-            </button>
             <div className="privacy-chip">
               <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
               <span>Local processing only</span>
             </div>
+            <button
+              type="button"
+              className="btn btn--secondary btn--icon btn--theme"
+              onClick={handleToggleTheme}
+              aria-label={themeState.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={themeState.theme === 'dark' ? 'Switch to light mode (Dawn)' : 'Switch to dark mode (Two in the morning)'}
+            >
+              {themeState.theme === 'dark' ? (
+                <Sun size={16} strokeWidth={1.6} aria-hidden="true" />
+              ) : (
+                <Moon size={16} strokeWidth={1.6} aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </header>
