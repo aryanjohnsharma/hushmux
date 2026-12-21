@@ -17,19 +17,4 @@ Local-first audio and video background noise removal powered by WebAssembly and 
 - **Procedural UI sounds:** Zero-asset Web Audio API interface feedback via `@rexa-developer/tiks` (`crisp` theme, muteable from the top bar, persisted in `localStorage`, respects `prefers-reduced-motion`).
 - **Future v2 seam:** `src/engines/remoteStudioHook.ts` exposes the `DenoiserEngine` interface for an optional future serverless GPU mode with zero network calls in v1.
 
-## Development
-```bash
-npm install
-npm run dev
-```
-
-## Production Build & Vercel Deployment
-```bash
-npm run build
-```
-
-`vercel.json` sets the required isolation headers for multi-threaded WASM (`SharedArrayBuffer`):
-- `Cross-Origin-Opener-Policy: same-origin`
-- `Cross-Origin-Embedder-Policy: require-corp`
-
 All model weights are cached locally in the browser Cache API (`hushmux-models-v1`) and can be cleared anytime from the top bar.
