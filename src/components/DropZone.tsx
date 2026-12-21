@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { FileAudio, FileVideo, Upload, X, FlaskConical } from 'lucide-react';
 import { ACCEPT_ATTRIBUTE, SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from '../engines/engineRegistry';
 import { formatBytes } from '../engines/cache';
-import { AmbientCanvas } from './AmbientCanvas';
 import { SampleShowcase } from './SampleShowcase';
 import type { MediaFileInfo } from '../types/media';
 
@@ -124,7 +123,6 @@ export const DropZone: React.FC<DropZoneProps> = ({
         handleFiles(e.dataTransfer.files);
       }}
     >
-      <AmbientCanvas />
       <div className="grain-layer" aria-hidden="true" />
       <input
         ref={inputRef}

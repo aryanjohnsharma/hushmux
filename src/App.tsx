@@ -7,6 +7,7 @@ import { WaveformABPlayer } from './components/WaveformABPlayer';
 import { ProcessingLog } from './components/ProcessingLog';
 import { ExportBar } from './components/ExportBar';
 import { Footer } from './components/Footer';
+import PatternWaves from './components/PatternWaves';
 import { clearModelCache, formatBytes, getModelCacheStatuses } from './engines/cache';
 import {
   extractAudioToWav48k,
@@ -443,6 +444,27 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell" id="top">
+      <div className="page-bg-waves" aria-hidden="true">
+        <PatternWaves
+          preset="ocean"
+          color={themeState.theme === 'dark' ? '#e6cca3' : '#18181b'}
+          backgroundColor="transparent"
+          opacity={themeState.theme === 'dark' ? 0.55 : 0.48}
+          fade="edges"
+          interactive
+          cursorSize={50}
+          cursorStrength={0.3}
+          wave="swell"
+          spacing={10}
+          markSize={0.9}
+          depth={0.4}
+          light={-26}
+          shine={1}
+          contrast={1.35}
+          speed={0.3}
+          direction={100}
+        />
+      </div>
       <div className="floating-nav-wrap">
         <header className="topbar floating-nav">
           <div className="floating-nav-inner">

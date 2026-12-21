@@ -7,11 +7,25 @@
 @import url("./base.css");
 
 .app-shell {
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+.page-bg-waves {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app-shell > .workspace,
+.app-shell > .footer-shell {
+  position: relative;
+  z-index: 1;
 }
 
 /* Floating pill navbar (sticky top, logo left, section pills center, theme switcher right) */
@@ -253,7 +267,7 @@
   min-height: 36px;
 }
 
-/* DropZone split hero over soft blurred audio visualizer */
+/* DropZone split hero — softly frosted so PatternWaves flows behind it */
 .dropzone {
   position: relative;
   overflow: hidden;
@@ -262,7 +276,9 @@
   min-height: 540px;
   padding: var(--space-lg) var(--space-xl);
   border-radius: var(--radius-card);
-  background: linear-gradient(var(--color-paper-2), var(--color-paper-3));
+  background: color-mix(in oklab, var(--color-paper-2) 62%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: var(--edge-light), var(--shadow-panel);
   transition: box-shadow var(--dur-short) var(--ease-out);
 }
