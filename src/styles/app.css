@@ -131,7 +131,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding-block: var(--space-md) var(--space-lg);
+  padding-block: var(--space-md) var(--space-sm);
 }
 
 /* Machined pill buttons (Ribbon) */
@@ -259,8 +259,8 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: 616px;
-  padding: var(--space-xl);
+  min-height: 540px;
+  padding: var(--space-lg) var(--space-xl);
   border-radius: var(--radius-card);
   background: linear-gradient(var(--color-paper-2), var(--color-paper-3));
   box-shadow: var(--edge-light), var(--shadow-panel);
@@ -1340,8 +1340,8 @@
 
 /* Sculptural rounded-top Footer (logo peeks into bottom of 1280x800, body reveals on scroll) */
 .footer-shell {
-  padding: var(--space-xl) var(--gutter) var(--space-lg);
-  margin-top: var(--space-md);
+  padding: var(--space-lg) var(--gutter) var(--space-lg);
+  margin-top: 0;
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
