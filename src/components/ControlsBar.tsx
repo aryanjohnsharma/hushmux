@@ -54,6 +54,7 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
           value={strength}
           disabled={isProcessing}
           className="range-input"
+          style={{ '--fader-pct': `${strength}%` } as React.CSSProperties}
           onChange={(e) => onStrengthChange(Number(e.target.value))}
           onPointerUp={() => uiSound.click()}
           onKeyUp={(e) => {

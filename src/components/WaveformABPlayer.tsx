@@ -75,36 +75,38 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const styles = getComputedStyle(document.documentElement);
-    const bg = styles.getPropertyValue('--color-paper-2').trim();
+    const bg = styles.getPropertyValue('--color-bed').trim();
     const ruleColor = styles.getPropertyValue('--color-rule').trim();
     const mutedColor = styles.getPropertyValue('--color-muted').trim();
     const accentColor = styles.getPropertyValue('--color-accent').trim();
+    const accentSoft = styles.getPropertyValue('--color-accent-soft').trim();
     const inkColor = styles.getPropertyValue('--color-ink').trim();
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
     const midY = height / 2;
+    // Quiet calibrated ruler ticks along the recessed bed
     ctx.strokeStyle = ruleColor;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, midY);
-    ctx.lineTo(width, midY);
+    ctx.moveTo(0, midY + 0.5);
+    ctx.lineTo(width, midY + 0.5);
     ctx.stroke();
 
     const playFrac = duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
 
     if (!result) {
       ctx.fillStyle = mutedColor;
-      ctx.font = '400 13px "Mona Sans Variable", "Mona Sans", system-ui, sans-serif';
+      ctx.font = '400 13px "Figtree", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Run Clean audio to compare Original and Cleaned waveforms', width / 2, midY - 1);
+      ctx.fillText('Run Clean audio to inspect Original and Cleaned level envelopes', width / 2, midY - 12);
     } else {
       const origPeaks = result.originalPeaks;
       const cleanPeaks = result.cleanedPeaks;
       const count = origPeaks.length;
-      const barWidth = width / count;
+      const stepX = width / Math.max(1, count - 1);
       const maxAmp = height * 0.42;
 
       let normMax = 0.01;
@@ -113,34 +115,44 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
         if (cleanPeaks[i] > normMax) normMax = cleanPeaks[i];
       }
 
+      const traceEnvelope = (peaks: Float32Array) => {
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const x = i * stepX;
+          const amp = (peaks[i] / normMax) * maxAmp;
+          const y = midY - amp;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = count - 1; i >= 0; i--) {
+          const x = i * stepX;
+          const amp = (peaks[i] / normMax) * maxAmp;
+          ctx.lineTo(x, midY + amp);
+        }
+        ctx.closePath();
+      };
+
       const activePeaks = mode === 'cleaned' ? cleanPeaks : origPeaks;
       const ghostPeaks = mode === 'cleaned' ? origPeaks : cleanPeaks;
 
-      // Subtle reference layer for the inactive track
-      ctx.fillStyle = ruleColor;
-      for (let i = 0; i < count; i++) {
-        const amp = Math.max(1, (ghostPeaks[i] / normMax) * maxAmp);
-        const x = i * barWidth;
-        const w = Math.max(1, barWidth - 1);
-        ctx.fillRect(x, midY - amp, w, amp * 2);
-      }
+      // Quiet ghost envelope of the inactive track
+      traceEnvelope(ghostPeaks);
+      ctx.fillStyle = 'rgba(130, 146, 175, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = ruleColor;
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-      // Active waveform track
-      for (let i = 0; i < count; i++) {
-        const amp = Math.max(1, (activePeaks[i] / normMax) * maxAmp);
-        const x = i * barWidth;
-        const w = Math.max(1, barWidth - 1);
-        const played = i / count <= playFrac;
-        if (mode === 'cleaned') {
-          ctx.fillStyle = played ? accentColor : inkColor;
-        } else {
-          ctx.fillStyle = played ? inkColor : mutedColor;
-        }
-        ctx.fillRect(x, midY - amp, w, amp * 2);
-      }
+      // Active smooth envelope in Ribbon amber (Cleaned) or cool ink (Original)
+      traceEnvelope(activePeaks);
+      ctx.fillStyle = mode === 'cleaned' ? accentSoft : 'rgba(220, 224, 232, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = mode === 'cleaned' ? accentColor : mutedColor;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
     }
 
-    // Playhead
+    // Glowing lit playhead line + machined dot
     const px = Math.round(playFrac * width) + 0.5;
     ctx.strokeStyle = mode === 'cleaned' && result ? accentColor : inkColor;
     ctx.lineWidth = 1.5;
@@ -148,6 +160,11 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
     ctx.moveTo(px, 0);
     ctx.lineTo(px, height);
     ctx.stroke();
+
+    ctx.fillStyle = mode === 'cleaned' && result ? accentColor : inkColor;
+    ctx.beginPath();
+    ctx.arc(px, midY, 4, 0, Math.PI * 2);
+    ctx.fill();
   }, [result, mode, currentTime, duration]);
 
   // Smooth playhead animation loop while playing
@@ -299,7 +316,7 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
           ref={canvasRef}
           className="waveform-canvas"
           role="img"
-          aria-label="Waveform timeline showing original and cleaned audio levels"
+          aria-label="Level envelope timeline showing original and cleaned audio levels"
           onClick={handleCanvasClick}
         />
       </div>

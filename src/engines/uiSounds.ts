@@ -18,8 +18,8 @@ export function initUiSounds(): boolean {
   if (initialized) return currentMuted;
   currentMuted = readStoredMuted();
   tiks.init({
-    theme: 'crisp',
-    volume: 0.25,
+    theme: 'soft',
+    volume: 0.24,
     muted: currentMuted,
     respectReducedMotion: true,
   });
