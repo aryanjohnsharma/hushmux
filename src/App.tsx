@@ -414,7 +414,13 @@ export const App: React.FC = () => {
       <header className="topbar">
         <div className="container topbar-inner">
           <div className="brand-lockup">
-            <span className="brand-wordmark">HushMux</span>
+            <img
+              src="/logo.png"
+              alt="HushMux"
+              className="brand-logo"
+              width={50}
+              height={36}
+            />
             <span className="brand-sub">Browser noise removal</span>
           </div>
 

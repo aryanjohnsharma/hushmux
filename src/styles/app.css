@@ -32,18 +32,31 @@
 
 .brand-lockup {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-sm);
   min-width: 0;
 }
 
-.brand-wordmark {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--text-xl);
-  letter-spacing: var(--tracking-display);
-  color: var(--color-ink);
-  white-space: nowrap;
+.brand-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+  flex: none;
+  filter: invert(1);
+}
+
+:root[data-theme="dark"] .brand-logo {
+  filter: none;
+}
+
+:root[data-theme="light"] .brand-logo {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo {
+    filter: none;
+  }
 }
 
 .brand-sub {
