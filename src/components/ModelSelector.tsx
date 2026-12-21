@@ -1,0 +1,179 @@
+import React from 'react';
+import { Cpu, HardDrive, TriangleAlert } from 'lucide-react';
+import { MODEL_SPECS, PRO_MODELS } from '../engines/engineRegistry';
+import type { CacheStatus, ModelId, WebGpuInfo } from '../types/media';
+
+interface ModelSelectorProps {
+  selectedModelId: ModelId;
+  onSelectModel: (id: ModelId) => void;
+  webGpu: WebGpuInfo;
+  cacheStatuses: Record<ModelId, CacheStatus>;
+  allowWasmFallbackForPro: boolean;
+  onToggleWasmFallback: (allow: boolean) => void;
+  disabled?: boolean;
+}
+
+export const ModelSelector: React.FC<ModelSelectorProps> = ({
+  selectedModelId,
+  onSelectModel,
+  webGpu,
+  cacheStatuses,
+  allowWasmFallbackForPro,
+  onToggleWasmFallback,
+  disabled = false,
+}) => {
+  const isProSelected = selectedModelId !== 'deepfilternet3';
+  const selectedSpec = MODEL_SPECS[selectedModelId];
+  const selectedCache = cacheStatuses[selectedModelId];
+
+  const handleTierSwitch = (tier: 'standard' | 'pro') => {
+    if (disabled) return;
+    if (tier === 'standard') {
+      onSelectModel('deepfilternet3');
+    } else if (selectedModelId === 'deepfilternet3') {
+      onSelectModel('mossformer2');
+    }
+  };
+
+  return (
+    <div className="panel-group">
+      <div className="panel-header">
+        <span className="panel-label">Model engine</span>
+        <span className="panel-meta">
+          {selectedCache.cached ? 'Cached locally' : selectedSpec.downloadLabel}
+        </span>
+      </div>
+
+      <div className="segmented" role="radiogroup" aria-label="Model tier">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!isProSelected}
+          className={`seg-btn${!isProSelected ? ' is-selected' : ''}`}
+          disabled={disabled}
+          onClick={() => handleTierSwitch('standard')}
+        >
+          Standard
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={isProSelected}
+          className={`seg-btn${isProSelected ? ' is-selected' : ''}`}
+          disabled={disabled}
+          onClick={() => handleTierSwitch('pro')}
+        >
+          Pro desktop
+        </button>
+      </div>
+
+      {!isProSelected ? (
+        <div className="model-detail">
+          <div className="model-name-row">
+            <h3>{MODEL_SPECS.deepfilternet3.name}</h3>
+            <span className="num model-rate">48 kHz</span>
+          </div>
+          <p className="model-desc">{MODEL_SPECS.deepfilternet3.description}</p>
+          <dl className="model-specs">
+            <div>
+              <dt>Speed</dt>
+              <dd>{MODEL_SPECS.deepfilternet3.speedLabel}</dd>
+            </div>
+            <div>
+              <dt>Runtime</dt>
+              <dd>{MODEL_SPECS.deepfilternet3.deviceLabel}</dd>
+            </div>
+            <div>
+              <dt>Storage</dt>
+              <dd className="num">
+                {cacheStatuses.deepfilternet3.cached ? 'Cached' : '22 MB once'}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      ) : (
+        <div className="model-detail">
+          <div className="pro-options" role="radiogroup" aria-label="Pro model choice">
+            {PRO_MODELS.map((model) => {
+              const active = selectedModelId === model.id;
+              const cached = cacheStatuses[model.id].cached;
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`pro-option${active ? ' is-selected' : ''}`}
+                  disabled={disabled}
+                  onClick={() => onSelectModel(model.id)}
+                >
+                  <div className="pro-option-top">
+                    <span className="pro-option-title">{model.name}</span>
+                    <span className="pro-option-size num">{model.downloadLabel}</span>
+                  </div>
+                  <div className="pro-option-sub">
+                    <span>{model.sampleRate === 48000 ? 'Full-band 48 kHz' : 'Speech-band 16 kHz'}</span>
+                    <span>{cached ? 'Cached' : 'Downloads once'}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="model-desc">{selectedSpec.description}</p>
+
+          <div className={`hardware-note${!webGpu.supported || webGpu.isMobile ? ' is-warn' : ''}`}>
+            <div className="hardware-note-head">
+              {!webGpu.supported || webGpu.isMobile ? (
+                <TriangleAlert size={15} strokeWidth={1.6} aria-hidden="true" />
+              ) : (
+                <Cpu size={15} strokeWidth={1.6} aria-hidden="true" />
+              )}
+              <span>
+                {webGpu.supported && !webGpu.isMobile
+                  ? `WebGPU ready (${webGpu.adapterName ?? 'GPU'})`
+                  : webGpu.isMobile
+                    ? 'Mobile device detected'
+                    : 'WebGPU unavailable'}
+              </span>
+            </div>
+
+            {(!webGpu.supported || webGpu.isMobile) && (
+              <div className="hardware-note-body">
+                <p>
+                  {webGpu.isMobile
+                    ? 'Pro models download 57 to 94 MB and use heavy memory on mobile. Standard DeepFilterNet3 is recommended.'
+                    : 'This browser does not expose WebGPU. You can allow slower CPU WASM execution or switch back to DeepFilterNet3.'}
+                </p>
+                <div className="hardware-note-actions">
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={allowWasmFallbackForPro}
+                      disabled={disabled}
+                      onChange={(e) => onToggleWasmFallback(e.target.checked)}
+                    />
+                    <span>Allow slow WASM fallback</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={disabled}
+                    onClick={() => onSelectModel('deepfilternet3')}
+                  >
+                    Switch to Standard
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="cache-footnote">
+        <HardDrive size={13} strokeWidth={1.5} aria-hidden="true" />
+        <span>Weights stay cached in browser storage after first load.</span>
+      </div>
+    </div>
+  );
+};

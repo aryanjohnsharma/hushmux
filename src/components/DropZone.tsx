@@ -1,0 +1,177 @@
+import React, { useRef, useState } from 'react';
+import { FileAudio, FileVideo, Upload, X, FlaskConical } from 'lucide-react';
+import { ACCEPT_ATTRIBUTE, SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from '../engines/engineRegistry';
+import { formatBytes } from '../engines/cache';
+import type { MediaFileInfo } from '../types/media';
+
+interface DropZoneProps {
+  media: MediaFileInfo | null;
+  disabled?: boolean;
+  onFileSelected: (file: File) => void;
+  onGenerateTestClip: () => void;
+  onClearMedia: () => void;
+}
+
+function formatDuration(seconds: number): string {
+  if (!seconds || !Number.isFinite(seconds)) return '0:00';
+  const total = Math.max(0, Math.round(seconds));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+export const DropZone: React.FC<DropZoneProps> = ({
+  media,
+  disabled = false,
+  onFileSelected,
+  onGenerateTestClip,
+  onClearMedia,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const handleFiles = (files: FileList | null) => {
+    if (!files || files.length === 0 || disabled) return;
+    onFileSelected(files[0]);
+  };
+
+  if (media) {
+    return (
+      <section className="media-strip" aria-label="Loaded media file">
+        <div className="media-strip-main">
+          <div className="media-icon" aria-hidden="true">
+            {media.isVideo ? <FileVideo size={20} strokeWidth={1.5} /> : <FileAudio size={20} strokeWidth={1.5} />}
+          </div>
+          <div className="media-meta">
+            <h2 className="media-filename">{media.name}</h2>
+            <dl className="media-facts">
+              <div>
+                <dt>Format</dt>
+                <dd>{media.extension.toUpperCase()}</dd>
+              </div>
+              <div>
+                <dt>Type</dt>
+                <dd>{media.isVideo ? 'Video with audio' : 'Audio'}</dd>
+              </div>
+              <div>
+                <dt>Duration</dt>
+                <dd className="num">{formatDuration(media.durationSeconds)}</dd>
+              </div>
+              <div>
+                <dt>Size</dt>
+                <dd className="num">{formatBytes(media.sizeBytes)}</dd>
+              </div>
+              <div>
+                <dt>Sample rate</dt>
+                <dd className="num">{(media.sampleRate / 1000).toFixed(media.sampleRate % 1000 === 0 ? 0 : 1)} kHz</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div className="media-strip-actions">
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT_ATTRIBUTE}
+            className="visually-hidden"
+            onChange={(e) => {
+              handleFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={disabled}
+            onClick={() => inputRef.current?.click()}
+          >
+            Replace file
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--icon"
+            disabled={disabled}
+            onClick={onClearMedia}
+            aria-label="Remove loaded file"
+            title="Remove file"
+          >
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className={`dropzone${dragging ? ' is-dragging' : ''}`}
+      onDragEnter={(e) => {
+        e.preventDefault();
+        if (!disabled) setDragging(true);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!disabled) setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDragging(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        handleFiles(e.dataTransfer.files);
+      }}
+    >
+      <input
+        ref={inputRef}
+        id="hushmux-file-input"
+        type="file"
+        accept={ACCEPT_ATTRIBUTE}
+        className="visually-hidden"
+        disabled={disabled}
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <div className="dropzone-inner">
+        <div className="dropzone-icon" aria-hidden="true">
+          <Upload size={26} strokeWidth={1.4} />
+        </div>
+        <h1 className="dropzone-title">Hush the noise, mux it back.</h1>
+        <p className="dropzone-copy">
+          Drop an audio or video recording to clean it on this device. No uploads, no video re-encoding.
+        </p>
+        <div className="dropzone-actions">
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={disabled}
+            onClick={() => inputRef.current?.click()}
+          >
+            Choose audio or video
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={disabled}
+            onClick={onGenerateTestClip}
+          >
+            <FlaskConical size={16} strokeWidth={1.5} aria-hidden="true" />
+            Generate test clip
+          </button>
+        </div>
+        <dl className="format-list">
+          <div>
+            <dt>Audio</dt>
+            <dd>{SUPPORTED_AUDIO_EXTENSIONS.join(', ')}</dd>
+          </div>
+          <div>
+            <dt>Video</dt>
+            <dd>{SUPPORTED_VIDEO_EXTENSIONS.join(', ')}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+};
