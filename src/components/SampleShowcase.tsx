@@ -113,7 +113,7 @@ export const SampleShowcase: React.FC = () => {
   const pct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
-    <aside className="showcase-panel" aria-label="Sample before and after preview">
+    <aside id="sample" className="showcase-panel" aria-label="Sample before and after preview">
       <div className="showcase-viewport">
         {hasMedia ? (
           <>

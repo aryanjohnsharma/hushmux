@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Moon, ShieldCheck, Sun, Trash2, TriangleAlert } from 'lucide-react';
+import { Moon, Trash2, TriangleAlert, Sun } from 'lucide-react';
 import { DropZone } from './components/DropZone';
 import { ModelSelector } from './components/ModelSelector';
 import { ControlsBar } from './components/ControlsBar';
@@ -70,6 +70,7 @@ export const App: React.FC = () => {
   const [themeState, setThemeState] = useState<{ theme: AppTheme; isManual: boolean }>(() =>
     getInitialTheme()
   );
+  const [activeNav, setActiveNav] = useState<'home' | 'sample' | 'about'>('home');
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -410,54 +411,124 @@ export const App: React.FC = () => {
     refreshCacheStatuses,
   ]);
 
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <div className="brand-lockup">
-            <img
-              src="/logo.png"
-              alt="HushMux"
-              className="brand-logo"
-              width={50}
-              height={36}
-            />
-            <span className="brand-sub">Browser noise removal</span>
-          </div>
+  // Track which section is currently in view for the floating navbar pill highlight
+  useEffect(() => {
+    const onScroll = () => {
+      const footerEl = document.getElementById('about');
+      if (footerEl) {
+        const rect = footerEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.55) {
+          setActiveNav('about');
+          return;
+        }
+      }
+      setActiveNav('home');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-          <div className="topbar-right">
-            {totalCachedBytes > 0 && (
+  const handleNavClick = useCallback((section: 'home' | 'sample' | 'about') => {
+    uiSound.click();
+    setActiveNav(section);
+    if (section === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const targetId = section === 'sample' ? 'sample' : 'about';
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
+
+  return (
+    <div className="app-shell" id="top">
+      <div className="floating-nav-wrap">
+        <header className="topbar floating-nav">
+          <div className="floating-nav-inner">
+            <a
+              href="#top"
+              className="brand-lockup"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('home');
+              }}
+              aria-label="HushMux home"
+            >
+              <img
+                src="/logo.png"
+                alt="HushMux"
+                className="brand-logo"
+                width={44}
+                height={32}
+              />
+            </a>
+
+            <nav className="nav-pills" aria-label="Primary navigation">
               <button
                 type="button"
-                className="btn btn--ghost btn--compact"
-                disabled={isProcessing}
-                onClick={handleClearCache}
-                title="Delete cached model weights from browser storage"
+                className={`nav-pill${activeNav === 'home' ? ' is-active' : ''}`}
+                onClick={() => handleNavClick('home')}
               >
-                <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
-                <span className="num">Clear cache ({formatBytes(totalCachedBytes)})</span>
+                Home
               </button>
-            )}
-            <div className="privacy-chip">
-              <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
-              <span>Local processing only</span>
-            </div>
-            <button
-              type="button"
-              className="btn btn--secondary btn--icon btn--theme"
-              onClick={handleToggleTheme}
-              aria-label={themeState.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={themeState.theme === 'dark' ? 'Switch to light mode (Dawn)' : 'Switch to dark mode (Two in the morning)'}
-            >
-              {themeState.theme === 'dark' ? (
-                <Sun size={16} strokeWidth={1.6} aria-hidden="true" />
-              ) : (
-                <Moon size={16} strokeWidth={1.6} aria-hidden="true" />
+              <button
+                type="button"
+                className={`nav-pill${activeNav === 'sample' ? ' is-active' : ''}`}
+                onClick={() => handleNavClick('sample')}
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                className={`nav-pill${activeNav === 'about' ? ' is-active' : ''}`}
+                onClick={() => handleNavClick('about')}
+              >
+                About
+              </button>
+              <a
+                href="https://github.com/aryanjohnsharma/hushmux"
+                target="_blank"
+                rel="noreferrer"
+                className="nav-pill"
+                onClick={() => uiSound.click()}
+              >
+                GitHub
+              </a>
+            </nav>
+
+            <div className="topbar-right">
+              {totalCachedBytes > 0 && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--compact nav-cache-btn"
+                  disabled={isProcessing}
+                  onClick={handleClearCache}
+                  title={`Delete cached model weights (${formatBytes(totalCachedBytes)})`}
+                  aria-label={`Clear cache (${formatBytes(totalCachedBytes)})`}
+                >
+                  <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="num">{formatBytes(totalCachedBytes)}</span>
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                className="btn btn--secondary btn--icon btn--theme"
+                onClick={handleToggleTheme}
+                aria-label={themeState.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={themeState.theme === 'dark' ? 'Switch to light mode (Dawn)' : 'Switch to dark mode (Two in the morning)'}
+              >
+                {themeState.theme === 'dark' ? (
+                  <Sun size={16} strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <Moon size={16} strokeWidth={1.6} aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <main className="container workspace">
         <DropZone

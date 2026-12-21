@@ -35,7 +35,7 @@ export const Footer: React.FC = () => {
   }, []);
 
   return (
-    <div className="footer-shell">
+    <div id="about" className="footer-shell">
       <footer
         ref={footerRef}
         className={`site-footer${state === 'pending' ? ' is-pending' : ' is-visible'}`}

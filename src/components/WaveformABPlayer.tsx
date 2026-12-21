@@ -251,7 +251,7 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
   };
 
   return (
-    <section className="player-stage" aria-label="A/B preview player">
+    <section id="sample" className="player-stage" aria-label="A/B preview player">
       <div className="player-top">
         <div className="player-label-group">
           <span className="panel-label">Preview monitor</span>

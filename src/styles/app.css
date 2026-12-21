@@ -14,31 +14,47 @@
   color: var(--color-ink);
 }
 
-/* Top bar */
-.topbar {
-  position: relative;
+/* Floating pill navbar (sticky top, logo left, section pills center, theme switcher right) */
+.floating-nav-wrap {
+  position: sticky;
+  top: 0;
   z-index: var(--z-sticky-nav);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  background: var(--color-paper);
+  padding: var(--space-md) var(--gutter) 0;
+  pointer-events: none;
 }
 
-.topbar-inner {
-  display: flex;
+.topbar.floating-nav {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: color-mix(in oklab, var(--color-paper-2) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--edge-light), var(--shadow-panel);
+}
+
+.floating-nav-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-md);
-  min-height: 60px;
+  min-height: 58px;
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
 }
 
 .brand-lockup {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
+  text-decoration: none;
 }
 
 .brand-logo {
-  height: 36px;
+  height: 32px;
   width: auto;
   display: block;
   flex: none;
@@ -59,28 +75,55 @@
   }
 }
 
-.brand-sub {
-  font-family: var(--font-body);
+.nav-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding-inline: var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-family: var(--font-display);
   font-size: var(--text-sm);
-  font-weight: 400;
-  color: var(--color-muted);
+  font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.nav-pill:hover:not(.is-active) {
+  color: var(--color-ink);
+  background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+}
+
+.nav-pill.is-active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--edge-accent);
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
-.privacy-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-ink-2);
-  white-space: nowrap;
+.nav-cache-btn {
+  min-height: 34px;
+  padding-inline: var(--space-xs);
+  font-size: var(--text-xs);
 }
 
 /* Main container — fills full initial viewport so footer only appears on scroll */
@@ -89,7 +132,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  min-height: calc(100dvh - 60px);
+  min-height: calc(100dvh - 84px);
   padding-block: var(--space-md);
 }
 
@@ -1587,12 +1630,31 @@
     height: 70px;
   }
 
-  .topbar-inner {
-    flex-wrap: wrap;
-    padding-block: var(--space-sm);
+  .floating-nav-wrap {
+    padding: var(--space-sm) var(--space-sm) 0;
   }
 
-  .brand-sub {
+  .floating-nav-inner {
+    gap: var(--space-xs);
+    min-height: 52px;
+    padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-sm);
+  }
+
+  .brand-logo {
+    height: 26px;
+  }
+
+  .nav-pills {
+    gap: var(--space-3xs);
+  }
+
+  .nav-pill {
+    min-height: 34px;
+    padding-inline: var(--space-xs);
+    font-size: var(--text-xs);
+  }
+
+  .nav-cache-btn {
     display: none;
   }
 
