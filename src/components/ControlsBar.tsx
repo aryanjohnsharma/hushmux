@@ -1,5 +1,6 @@
 import React from 'react';
 import { Play, Square } from 'lucide-react';
+import { uiSound } from '../engines/uiSounds';
 import type { PolishPreset } from '../types/media';
 
 interface ControlsBarProps {
@@ -54,6 +55,12 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
           disabled={isProcessing}
           className="range-input"
           onChange={(e) => onStrengthChange(Number(e.target.value))}
+          onPointerUp={() => uiSound.click()}
+          onKeyUp={(e) => {
+            if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
+              uiSound.click();
+            }
+          }}
         />
         <div className="range-ends" aria-hidden="true">
           <span>0% dry</span>
@@ -77,7 +84,10 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
               aria-checked={polishPreset === opt.id}
               className={`seg-btn${polishPreset === opt.id ? ' is-selected' : ''}`}
               disabled={isProcessing}
-              onClick={() => onPolishPresetChange(opt.id)}
+              onClick={() => {
+                if (polishPreset !== opt.id) uiSound.click();
+                onPolishPresetChange(opt.id);
+              }}
             >
               {opt.label}
             </button>

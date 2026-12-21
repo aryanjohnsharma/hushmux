@@ -1,6 +1,7 @@
 import React from 'react';
 import { Cpu, HardDrive, TriangleAlert } from 'lucide-react';
 import { MODEL_SPECS, PRO_MODELS } from '../engines/engineRegistry';
+import { uiSound } from '../engines/uiSounds';
 import type { CacheStatus, ModelId, WebGpuInfo } from '../types/media';
 
 interface ModelSelectorProps {
@@ -29,8 +30,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   const handleTierSwitch = (tier: 'standard' | 'pro') => {
     if (disabled) return;
     if (tier === 'standard') {
+      if (isProSelected) uiSound.toggle(false);
       onSelectModel('deepfilternet3');
     } else if (selectedModelId === 'deepfilternet3') {
+      uiSound.toggle(true);
       onSelectModel('mossformer2');
     }
   };
@@ -105,7 +108,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   aria-checked={active}
                   className={`pro-option${active ? ' is-selected' : ''}`}
                   disabled={disabled}
-                  onClick={() => onSelectModel(model.id)}
+                  onClick={() => {
+                    if (!active) uiSound.click();
+                    onSelectModel(model.id);
+                  }}
                 >
                   <div className="pro-option-top">
                     <span className="pro-option-title">{model.name}</span>
@@ -151,7 +157,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                       type="checkbox"
                       checked={allowWasmFallbackForPro}
                       disabled={disabled}
-                      onChange={(e) => onToggleWasmFallback(e.target.checked)}
+                      onChange={(e) => {
+                        uiSound.toggle(e.target.checked);
+                        onToggleWasmFallback(e.target.checked);
+                      }}
                     />
                     <span>Allow slow WASM fallback</span>
                   </label>
@@ -159,7 +168,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     type="button"
                     className="text-link"
                     disabled={disabled}
-                    onClick={() => onSelectModel('deepfilternet3')}
+                    onClick={() => {
+                      uiSound.toggle(false);
+                      onSelectModel('deepfilternet3');
+                    }}
                   >
                     Switch to Standard
                   </button>

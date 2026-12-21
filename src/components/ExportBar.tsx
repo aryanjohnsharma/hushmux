@@ -1,5 +1,6 @@
 import React from 'react';
 import { Download, TriangleAlert } from 'lucide-react';
+import { uiSound } from '../engines/uiSounds';
 import type { MediaFileInfo, ProcessingResult } from '../types/media';
 
 interface ExportBarProps {
@@ -14,6 +15,7 @@ function baseName(filename: string): string {
 }
 
 function triggerDownload(url: string, filename: string): void {
+  uiSound.notify();
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;

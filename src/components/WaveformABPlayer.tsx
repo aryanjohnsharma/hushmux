@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { uiSound } from '../engines/uiSounds';
 import type { MediaFileInfo, ProcessingResult } from '../types/media';
 
 interface WaveformABPlayerProps {
@@ -218,6 +219,7 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
 
   const handleToggleMode = (next: 'original' | 'cleaned') => {
     if (next === 'cleaned' && !result) return;
+    if (next !== mode) uiSound.toggle(next === 'cleaned');
     setMode(next);
   };
 
@@ -331,7 +333,10 @@ export const WaveformABPlayer: React.FC<WaveformABPlayerProps> = ({ media, resul
           <button
             type="button"
             className="btn btn--ghost btn--icon"
-            onClick={() => setMuted((m) => !m)}
+            onClick={() => {
+              uiSound.click();
+              setMuted((m) => !m);
+            }}
             aria-label={muted ? 'Unmute preview' : 'Mute preview'}
           >
             {muted ? <VolumeX size={18} strokeWidth={1.5} /> : <Volume2 size={18} strokeWidth={1.5} />}

@@ -14,6 +14,7 @@ Local-first audio and video background noise removal powered by WebAssembly and 
 - **Controls:** Dry/wet noise reduction strength (`0%–100%`) and Broadcast Polish (`Off` / `Podcast -16 LUFS` / `Reels -14 LUFS`) with 80 Hz high-pass, warm + presence EQ, voice compressor, soft limiter, and K-weighted integrated LUFS normalization.
 - **Synced A/B player:** Aligned Original vs. Cleaned waveform canvas with click-to-seek and synced video playback when a video file is loaded.
 - **Exports (v1):** Cleaned 16-bit PCM `.wav`, plus losslessly remuxed `.mp4` (`-c:v copy`) for video uploads.
+- **Procedural UI sounds:** Zero-asset Web Audio API interface feedback via `@rexa-developer/tiks` (`crisp` theme, muteable from the top bar, persisted in `localStorage`, respects `prefers-reduced-motion`).
 - **Future v2 seam:** `src/engines/remoteStudioHook.ts` exposes the `DenoiserEngine` interface for an optional future serverless GPU mode with zero network calls in v1.
 
 ## Development

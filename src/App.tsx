@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ShieldCheck, Trash2, TriangleAlert } from 'lucide-react';
+import { Bell, BellOff, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react';
 import { DropZone } from './components/DropZone';
 import { ModelSelector } from './components/ModelSelector';
 import { ControlsBar } from './components/ControlsBar';
@@ -16,6 +16,7 @@ import { MODEL_SPECS } from './engines/engineRegistry';
 import { createRemoteStudioEngine } from './engines/remoteStudioHook';
 import { generateSyntheticNoisyClip } from './engines/testClip';
 import { detectWebGpu } from './engines/webGpu';
+import { initUiSounds, setUiSoundsMuted, uiSound } from './engines/uiSounds';
 import type {
   AudioMetrics,
   CacheStatus,
@@ -64,6 +65,7 @@ export const App: React.FC = () => {
   const [result, setResult] = useState<ProcessingResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [remuxError, setRemuxError] = useState<string | null>(null);
+  const [uiMuted, setUiMuted] = useState<boolean>(() => initUiSounds());
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -136,6 +138,7 @@ export const App: React.FC = () => {
       objectUrl: probed.objectUrl,
       hasAudioTrack: true,
     });
+    uiSound.pop();
   }, []);
 
   const handleGenerateTestClip = useCallback(() => {
@@ -145,6 +148,7 @@ export const App: React.FC = () => {
 
   const handleClearMedia = useCallback(() => {
     if (isProcessing) return;
+    uiSound.swoosh();
     setMedia(null);
     setResult(null);
     setErrorMessage(null);
@@ -154,15 +158,26 @@ export const App: React.FC = () => {
   }, [isProcessing]);
 
   const handleClearCache = useCallback(async () => {
+    uiSound.swoosh();
     await clearModelCache();
     await refreshCacheStatuses();
   }, [refreshCacheStatuses]);
+
+  const handleToggleUiSounds = useCallback(() => {
+    const nextMuted = !uiMuted;
+    setUiSoundsMuted(nextMuted);
+    setUiMuted(nextMuted);
+    if (!nextMuted) {
+      uiSound.toggle(true);
+    }
+  }, [uiMuted]);
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true;
     workerRef.current?.postMessage({ type: 'cancel' });
     setProgress(IDLE_PROGRESS);
     setErrorMessage('Processing stopped.');
+    uiSound.warning();
   }, []);
 
   const handleProcess = useCallback(async () => {
@@ -170,12 +185,14 @@ export const App: React.FC = () => {
 
     const spec = MODEL_SPECS[selectedModelId];
     if (spec.tier === 'pro' && !webGpu.supported && !allowWasmFallbackForPro) {
+      uiSound.error();
       setErrorMessage(
         'WebGPU is unavailable in this browser. Enable "Allow slow WASM fallback" or switch to Standard DeepFilterNet3.'
       );
       return;
     }
 
+    uiSound.click();
     cancelledRef.current = false;
     setErrorMessage(null);
     setRemuxError(null);
@@ -348,6 +365,7 @@ export const App: React.FC = () => {
         activeProvider: workerResult.metrics.providerUsed,
         elapsedMs: performance.now() - startedAt,
       });
+      uiSound.success();
 
       void refreshCacheStatuses();
     } catch (err) {
@@ -361,6 +379,7 @@ export const App: React.FC = () => {
         setErrorMessage(
           err instanceof Error ? err.message : 'Something went wrong while cleaning this file.'
         );
+        uiSound.error();
       }
     }
   }, [
@@ -396,6 +415,21 @@ export const App: React.FC = () => {
                 <span className="num">Clear cache ({formatBytes(totalCachedBytes)})</span>
               </button>
             )}
+            <button
+              type="button"
+              className="btn btn--ghost btn--compact"
+              onClick={handleToggleUiSounds}
+              aria-pressed={!uiMuted}
+              aria-label={uiMuted ? 'Enable interface sounds' : 'Mute interface sounds'}
+              title={uiMuted ? 'UI sounds muted (tiks)' : 'UI sounds on (tiks)'}
+            >
+              {uiMuted ? (
+                <BellOff size={14} strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Bell size={14} strokeWidth={1.5} aria-hidden="true" />
+              )}
+              <span>{uiMuted ? 'UI muted' : 'UI sounds'}</span>
+            </button>
             <div className="privacy-chip">
               <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
               <span>Local processing only</span>
