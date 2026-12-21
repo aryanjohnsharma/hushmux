@@ -6,6 +6,7 @@ import { ControlsBar } from './components/ControlsBar';
 import { WaveformABPlayer } from './components/WaveformABPlayer';
 import { ProcessingLog } from './components/ProcessingLog';
 import { ExportBar } from './components/ExportBar';
+import { Footer } from './components/Footer';
 import { clearModelCache, formatBytes, getModelCacheStatuses } from './engines/cache';
 import {
   extractAudioToWav48k,
@@ -514,6 +515,8 @@ export const App: React.FC = () => {
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 };

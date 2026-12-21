@@ -47,6 +47,16 @@
   --color-streak: oklch(42% 0.05 195);
   --color-wave-ghost: oklch(60% 0.015 80 / 0.14);
   --color-wave-orig-fill: oklch(32% 0.01 80 / 0.12);
+  --color-footer-bg: oklch(17.5% 0.014 82);
+  --color-footer-ink: oklch(94.5% 0.01 85);
+  --color-footer-muted: oklch(74% 0.014 82);
+  --color-footer-rule: oklch(28% 0.016 82);
+  --color-footer-contour: oklch(86% 0.02 82 / 0.07);
+  --color-footer-pill-bg: oklch(95% 0.014 85);
+  --color-footer-pill-ink: oklch(18% 0.01 80);
+  --color-footer-accent: oklch(66% 0.095 190);
+  --color-footer-accent-ink: oklch(16% 0.025 195);
+  --filter-footer-badge: drop-shadow(0 16px 28px oklch(4% 0.01 80 / 0.35));
 
   --metal-hi: oklch(98% 0.004 85);
   --metal-mid: oklch(92% 0.008 85);
@@ -84,6 +94,15 @@
   --color-streak: oklch(88% 0.02 240);
   --color-wave-ghost: oklch(68% 0.03 255 / 0.14);
   --color-wave-orig-fill: oklch(88% 0.015 250 / 0.14);
+  --color-footer-bg: oklch(9.4% 0.018 258);
+  --color-footer-ink: oklch(93.5% 0.012 85);
+  --color-footer-muted: oklch(72% 0.02 255);
+  --color-footer-rule: oklch(22% 0.022 258);
+  --color-footer-contour: oklch(86% 0.03 250 / 0.06);
+  --color-footer-pill-bg: oklch(92% 0.014 85);
+  --color-footer-pill-ink: oklch(16% 0.02 258);
+  --color-footer-accent: oklch(82% 0.095 68);
+  --color-footer-accent-ink: oklch(20% 0.03 62);
 
   --metal-hi: oklch(44% 0.012 255);
   --metal-mid: oklch(33% 0.013 255);
@@ -118,6 +137,15 @@
     --color-streak: oklch(88% 0.02 240);
     --color-wave-ghost: oklch(68% 0.03 255 / 0.14);
     --color-wave-orig-fill: oklch(88% 0.015 250 / 0.14);
+    --color-footer-bg: oklch(9.4% 0.018 258);
+    --color-footer-ink: oklch(93.5% 0.012 85);
+    --color-footer-muted: oklch(72% 0.02 255);
+    --color-footer-rule: oklch(22% 0.022 258);
+    --color-footer-contour: oklch(86% 0.03 250 / 0.06);
+    --color-footer-pill-bg: oklch(92% 0.014 85);
+    --color-footer-pill-ink: oklch(16% 0.02 258);
+    --color-footer-accent: oklch(82% 0.095 68);
+    --color-footer-accent-ink: oklch(20% 0.03 62);
 
     --metal-hi: oklch(44% 0.012 255);
     --metal-mid: oklch(33% 0.013 255);
