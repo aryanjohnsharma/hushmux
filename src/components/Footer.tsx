@@ -1,8 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Code2, Star } from 'lucide-react';
+import { ArrowUpRight, Star, User } from 'lucide-react';
 import { uiSound } from '../engines/uiSounds';
 
 const REPO_URL = 'https://github.com/aryanjohnsharma/hushmux';
+const ABOUT_ME_URL = 'https://aryanjohnsharma.github.io';
+const SRT_SIDECAR_URL = 'https://srtsidecar.vercel.app';
+
+/** Minimal silver/red-stripe Diet Coke can icon */
+const DietCokeIcon: React.FC = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    className="diet-coke-icon"
+  >
+    <rect x="6" y="3" width="12" height="18" rx="2.5" fill="#e6e7eb" stroke="#9ea3ad" strokeWidth="1.2" />
+    <path d="M6.6 4.8h10.8" stroke="#c3c7cf" strokeWidth="1.4" />
+    <path d="M6 10.5c3.5-1.4 8.5 1.4 12 0v3.2c-3.5 1.4-8.5-1.4-12 0v-3.2Z" fill="#d9252d" />
+    <path d="M6.6 19.2h10.8" stroke="#c3c7cf" strokeWidth="1.4" />
+  </svg>
+);
 
 export const Footer: React.FC = () => {
   const footerRef = useRef<HTMLElement | null>(null);
@@ -17,8 +36,7 @@ export const Footer: React.FC = () => {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    // Only arm the scroll reveal when the footer starts below the viewport
-    if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+    if (el.getBoundingClientRect().top > window.innerHeight * 0.98) {
       setState('pending');
     }
 
@@ -28,7 +46,7 @@ export const Footer: React.FC = () => {
           setState('visible');
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.05 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -41,7 +59,7 @@ export const Footer: React.FC = () => {
         className={`site-footer${state === 'pending' ? ' is-pending' : ' is-visible'}`}
         aria-label="HushMux footer"
       >
-        {/* Subtle acoustic topographic contour lines */}
+        {/* Subtle acoustic contour lines */}
         <svg
           className="footer-contours"
           viewBox="0 0 1440 420"
@@ -54,7 +72,7 @@ export const Footer: React.FC = () => {
           <path d="M-60 420 C 190 290, 390 460, 640 310 C 890 160, 1080 420, 1340 270 C 1420 220, 1490 260, 1540 250" />
         </svg>
 
-        {/* Floating brand badge straddling the curved top seam (accent-filled mask like the inspo) */}
+        {/* Accent-masked brand badge straddling the curved top seam */}
         <div className="footer-badge" aria-hidden="true">
           <span className="footer-badge-mark" />
         </div>
@@ -75,14 +93,24 @@ export const Footer: React.FC = () => {
                 <span>Star on GitHub</span>
               </a>
               <a
-                href={`${REPO_URL}#readme`}
+                href={ABOUT_ME_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="footer-btn footer-btn--secondary"
                 onClick={() => uiSound.click()}
               >
-                <Code2 size={16} strokeWidth={1.6} aria-hidden="true" />
-                <span>View source</span>
+                <User size={16} strokeWidth={1.6} aria-hidden="true" />
+                <span>About Me</span>
+              </a>
+              <a
+                href={ABOUT_ME_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="footer-btn footer-btn--secondary"
+                onClick={() => uiSound.click()}
+              >
+                <DietCokeIcon />
+                <span>Buy me a Diet Coke</span>
               </a>
             </div>
           </div>
@@ -109,7 +137,7 @@ export const Footer: React.FC = () => {
                     </a>
                   </li>
                   <li>
-                    <a href="https://aryanjohnsharma.github.io" target="_blank" rel="noreferrer">
+                    <a href={ABOUT_ME_URL} target="_blank" rel="noreferrer">
                       <span>Website</span>
                       <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
                     </a>
@@ -119,34 +147,37 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="footer-col footer-col--right">
-              <span className="footer-col-title">Quick links</span>
-              <div className="footer-quick-grid">
-                <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                  Back to top
-                </a>
-                <a href={REPO_URL} target="_blank" rel="noreferrer">
-                  GitHub repo
-                </a>
-                <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
-                  Report an issue
-                </a>
-                <a href="https://github.com/Rikorose/DeepFilterNet" target="_blank" rel="noreferrer">
-                  DeepFilterNet3
-                </a>
-                <a href="https://github.com/modelscope/ClearerVoice-Studio" target="_blank" rel="noreferrer">
-                  ClearerVoice
-                </a>
-                <a href={`${REPO_URL}/stargazers`} target="_blank" rel="noreferrer">
-                  Stargazers
-                </a>
-              </div>
+              <span className="footer-col-title">Featured project</span>
+              <a
+                href={SRT_SIDECAR_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="featured-project"
+                onClick={() => uiSound.click()}
+              >
+                <img
+                  src="/srt-sidecar-logo.svg"
+                  alt="SRT Sidecar logo"
+                  className="featured-project-logo"
+                  width={42}
+                  height={42}
+                />
+                <div className="featured-project-body">
+                  <span className="featured-project-name">
+                    <span>SRT Sidecar</span>
+                    <ArrowUpRight size={14} strokeWidth={1.7} aria-hidden="true" />
+                  </span>
+                  <span className="featured-project-desc">
+                    Local-first AI subtitle generator for customizable SRT captions.
+                  </span>
+                </div>
+              </a>
             </div>
           </div>
 
           <div className="footer-bottom">
             <span className="footer-local-note">100% browser-side audio &amp; video cleanup</span>
             <div className="footer-legal-pill">
-              <span>Apache-2.0 / MIT models</span>
               <span>© {new Date().getFullYear()} Aryan Sharma</span>
             </div>
           </div>

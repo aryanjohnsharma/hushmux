@@ -70,7 +70,7 @@ export const App: React.FC = () => {
   const [themeState, setThemeState] = useState<{ theme: AppTheme; isManual: boolean }>(() =>
     getInitialTheme()
   );
-  const [activeNav, setActiveNav] = useState<'home' | 'sample' | 'about'>('home');
+  const [activeNav, setActiveNav] = useState<'home' | 'about'>('home');
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -428,15 +428,14 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleNavClick = useCallback((section: 'home' | 'sample' | 'about') => {
+  const handleNavClick = useCallback((section: 'home' | 'about') => {
     uiSound.click();
     setActiveNav(section);
     if (section === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const targetId = section === 'sample' ? 'sample' : 'about';
-    const el = document.getElementById(targetId);
+    const el = document.getElementById('about');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -475,27 +474,11 @@ export const App: React.FC = () => {
               </button>
               <button
                 type="button"
-                className={`nav-pill${activeNav === 'sample' ? ' is-active' : ''}`}
-                onClick={() => handleNavClick('sample')}
-              >
-                Preview
-              </button>
-              <button
-                type="button"
                 className={`nav-pill${activeNav === 'about' ? ' is-active' : ''}`}
                 onClick={() => handleNavClick('about')}
               >
                 About
               </button>
-              <a
-                href="https://github.com/aryanjohnsharma/hushmux"
-                target="_blank"
-                rel="noreferrer"
-                className="nav-pill"
-                onClick={() => uiSound.click()}
-              >
-                GitHub
-              </a>
             </nav>
 
             <div className="topbar-right">

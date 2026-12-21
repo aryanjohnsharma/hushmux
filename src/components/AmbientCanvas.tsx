@@ -1,36 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 
-interface Streak {
-  x: number;
-  y: number;
-  len: number;
-  speed: number;
-  alpha: number;
-}
-
-interface DistantLight {
-  xFrac: number;
-  w: number;
-  alpha: number;
-}
-
-const DISTANT_LIGHTS: DistantLight[] = [
-  { xFrac: 0.44, w: 3, alpha: 0.42 },
-  { xFrac: 0.452, w: 2, alpha: 0.28 },
-  { xFrac: 0.463, w: 4, alpha: 0.55 },
-  { xFrac: 0.478, w: 2, alpha: 0.32 },
-  { xFrac: 0.489, w: 3, alpha: 0.48 },
-  { xFrac: 0.502, w: 2, alpha: 0.62 },
-  { xFrac: 0.514, w: 4, alpha: 0.36 },
-  { xFrac: 0.526, w: 2, alpha: 0.52 },
-  { xFrac: 0.539, w: 3, alpha: 0.30 },
-  { xFrac: 0.553, w: 2, alpha: 0.44 },
-];
-
 /**
- * Ribbon ambient ground canvas: slow falling acoustic lines and a low
- * amber horizon row. No stars, no moons. Pauses off-screen and stays still
- * under `prefers-reduced-motion: reduce`.
+ * Clean ambient audio visualizer background with soft Gaussian blur applied via CSS.
+ * Replaces the rain streaks and horizon dots with calm, slow-breathing harmonic bars
+ * tinted with the active theme accent (amber in dark, teal in light).
+ * Pauses off-screen and stays static under `prefers-reduced-motion: reduce`.
  */
 export const AmbientCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -49,31 +23,14 @@ export const AmbientCanvas: React.FC = () => {
     let visible = true;
     let width = 0;
     let height = 0;
-    let streaks: Streak[] = [];
+    let phase = 0.6;
 
     const readColors = () => {
       const s = getComputedStyle(document.documentElement);
       return {
-        streak: s.getPropertyValue('--color-streak').trim(),
         accent: s.getPropertyValue('--color-accent').trim(),
         horizon: s.getPropertyValue('--color-horizon').trim(),
-        paper: s.getPropertyValue('--color-paper').trim(),
       };
-    };
-
-    const seedStreaks = (w: number, h: number) => {
-      const count = Math.min(44, Math.max(18, Math.floor(w / 32)));
-      streaks = Array.from({ length: count }, (_, idx) => {
-        const seed = (idx * 73856093) % 1000;
-        const frac = seed / 1000;
-        return {
-          x: ((idx * 0.6180339) % 1) * w,
-          y: frac * h,
-          len: 28 + (idx % 5) * 14,
-          speed: 0.28 + (idx % 4) * 0.14,
-          alpha: 0.045 + (idx % 3) * 0.025,
-        };
-      });
     };
 
     const resize = () => {
@@ -84,53 +41,54 @@ export const AmbientCanvas: React.FC = () => {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seedStreaks(width, height);
     };
 
     const drawFrame = (advance: boolean) => {
-      const { streak, accent, horizon, paper } = readColors();
+      const { accent, horizon } = readColors();
       ctx.clearRect(0, 0, width, height);
 
-      // Soft dusk horizon band feathered smoothly into the ground
-      const horizonY = Math.round(height * 0.91);
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-      skyGrad.addColorStop(0, paper);
-      skyGrad.addColorStop(0.75, horizon);
-      skyGrad.addColorStop(0.92, horizon);
-      skyGrad.addColorStop(1, paper);
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Subtle low horizon glow line near bottom edge
-      ctx.globalAlpha = 0.28;
-      ctx.fillStyle = accent;
-      ctx.fillRect(width * 0.42, horizonY, width * 0.16, 1);
-
-      // Subtle low horizon points
-      for (const light of DISTANT_LIGHTS) {
-        ctx.globalAlpha = light.alpha * 0.55;
-        ctx.fillStyle = accent;
-        ctx.fillRect(Math.round(width * light.xFrac), horizonY - 2, light.w, 2);
+      if (advance) {
+        phase += 0.012;
       }
 
-      // Fine slow acoustic light streaks
-      ctx.strokeStyle = streak;
-      ctx.lineWidth = 1;
-      for (const st of streaks) {
-        if (advance) {
-          st.y += st.speed;
-          st.x += st.speed * 0.12;
-          if (st.y - st.len > horizonY) {
-            st.y = -st.len;
-            st.x = ((st.x + width * 0.37) % width);
-          }
-        }
-        ctx.globalAlpha = st.alpha;
+      const barCount = 34;
+      const centerY = height * 0.56;
+      const maxBarH = height * 0.52;
+      const gap = width / (barCount + 2);
+      const barW = Math.max(10, gap * 0.58);
+
+      // Soft central ambient glow wash
+      const glow = ctx.createRadialGradient(
+        width * 0.52,
+        centerY,
+        0,
+        width * 0.52,
+        centerY,
+        Math.max(width, height) * 0.52
+      );
+      glow.addColorStop(0, horizon);
+      glow.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Smooth harmonic vertical visualizer bars
+      ctx.fillStyle = accent;
+      for (let i = 0; i < barCount; i++) {
+        const norm = i / (barCount - 1);
+        const envelope = Math.sin(norm * Math.PI); // taper gracefully at edges
+        const waveA = 0.5 + 0.5 * Math.sin(norm * 6.2 + phase * 1.1);
+        const waveB = 0.5 + 0.5 * Math.cos(norm * 10.5 - phase * 0.75);
+        const energy = 0.16 + 0.84 * envelope * (0.62 * waveA + 0.38 * waveB);
+
+        const h = Math.max(18, energy * maxBarH);
+        const x = gap * (i + 1.5) - barW / 2;
+        const y = centerY - h / 2;
+
+        ctx.globalAlpha = 0.09 + 0.16 * envelope * waveA;
         ctx.beginPath();
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(st.x - st.len * 0.12, st.y - st.len);
-        ctx.stroke();
+        ctx.roundRect(x, y, barW, h, barW / 2);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
     };
@@ -162,7 +120,6 @@ export const AmbientCanvas: React.FC = () => {
         : null;
     observer?.observe(canvas);
 
-    // Repaint immediately when theme flips between light and dark
     const themeObserver = new MutationObserver(() => {
       if (prefersReduced || !visible) drawFrame(false);
     });
