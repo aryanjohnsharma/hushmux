@@ -36,14 +36,14 @@ export const ExportBar: React.FC<ExportBarProps> = ({ media, result, remuxError 
             -{metrics.noiseFloorReductionDb.toFixed(1)}
             <span className="metric-unit">dB</span>
           </span>
-          <span className="metric-label">Noise floor reduction</span>
+          <span className="metric-label">Background quieter</span>
         </div>
         <div className="metric-item">
           <span className="metric-fig num">
             {metrics.outputLufs.toFixed(1)}
             <span className="metric-unit">LUFS</span>
           </span>
-          <span className="metric-label">Output loudness</span>
+          <span className="metric-label">Final loudness</span>
         </div>
         <div className="metric-item">
           <span className="metric-fig num">
@@ -51,7 +51,7 @@ export const ExportBar: React.FC<ExportBarProps> = ({ media, result, remuxError 
             <span className="metric-unit">s</span>
           </span>
           <span className="metric-label">
-            Processed via {metrics.providerUsed === 'webgpu' ? 'WebGPU' : 'WASM'}
+            Ran on your {metrics.providerUsed === 'webgpu' ? 'GPU' : 'CPU'}
           </span>
         </div>
       </div>

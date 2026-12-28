@@ -16,9 +16,9 @@ interface ControlsBarProps {
 }
 
 const POLISH_OPTIONS: { id: PolishPreset; label: string; detail: string }[] = [
-  { id: 'off', label: 'Off', detail: 'Denoise only, preserve natural dynamics.' },
-  { id: 'podcast-16', label: 'Podcast', detail: '80 Hz HPF, warm EQ, compressor, limiter, -16 LUFS.' },
-  { id: 'reels-14', label: 'Reels', detail: '80 Hz HPF, presence EQ, tighter comp, limiter, -14 LUFS.' },
+  { id: 'off', label: 'Off', detail: 'Just removes background noise. Keeps your original tone and volume.' },
+  { id: 'podcast-16', label: 'Podcast', detail: 'Cuts low rumble, warms your voice, and evens out loudness for listening.' },
+  { id: 'reels-14', label: 'Reels / Shorts', detail: 'Adds clarity and boosts volume so your voice stands out on social feeds.' },
 ];
 
 export const ControlsBar: React.FC<ControlsBarProps> = ({
@@ -33,13 +33,15 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
   onCancel,
 }) => {
   const activePolish = POLISH_OPTIONS.find((p) => p.id === polishPreset) ?? POLISH_OPTIONS[0];
+  const strengthFeel =
+    strength < 25 ? 'Light touch' : strength < 65 ? 'Balanced' : strength < 90 ? 'Strong' : 'Maximum';
 
   return (
     <>
       <div className="panel-group">
         <div className="panel-header">
           <label htmlFor="strength-slider" className="panel-label">
-            Noise reduction strength
+            How much noise to remove
           </label>
           <output htmlFor="strength-slider" className="panel-value num">
             {strength}%
@@ -67,19 +69,20 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
           }}
         />
         <div className="range-ends" aria-hidden="true">
-          <span>0% dry</span>
-          <span>100% wet</span>
+          <span>Keep original</span>
+          <span>{strengthFeel}</span>
+          <span>Remove max</span>
         </div>
       </div>
 
       <div className="panel-group">
         <div className="panel-header">
-          <span className="panel-label">Broadcast polish</span>
-          <span className="panel-meta num">
-            {polishPreset === 'off' ? 'Bypass' : polishPreset === 'podcast-16' ? '-16 LUFS' : '-14 LUFS'}
+          <span className="panel-label">Voice polish</span>
+          <span className="panel-meta">
+            {polishPreset === 'off' ? 'Natural' : polishPreset === 'podcast-16' ? 'Podcast volume' : 'Social volume'}
           </span>
         </div>
-        <div className="segmented" role="radiogroup" aria-label="Broadcast polish preset">
+        <div className="segmented" role="radiogroup" aria-label="Voice polish preset">
           {POLISH_OPTIONS.map((opt) => (
             <button
               key={opt.id}

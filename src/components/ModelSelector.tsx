@@ -41,13 +41,13 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   return (
     <div className="panel-group">
       <div className="panel-header">
-        <span className="panel-label">Model engine</span>
+        <span className="panel-label">Cleaning mode</span>
         <span className="panel-meta">
-          {selectedCache.cached ? 'Cached locally' : selectedSpec.downloadLabel}
+          {selectedCache.cached ? 'Ready on device' : selectedSpec.downloadLabel}
         </span>
       </div>
 
-      <div className="segmented" role="radiogroup" aria-label="Model tier">
+      <div className="segmented" role="radiogroup" aria-label="Cleaning mode">
         <button
           type="button"
           role="radio"
@@ -66,7 +66,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           disabled={disabled}
           onClick={() => handleTierSwitch('pro')}
         >
-          Pro desktop
+          Pro quality
         </button>
       </div>
 
@@ -74,7 +74,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
         <div className="model-detail">
           <div className="model-name-row">
             <h3>{MODEL_SPECS.deepfilternet3.name}</h3>
-            <span className="num model-rate">48 kHz</span>
+            <span className="num model-rate">Best default</span>
           </div>
           <p className="model-desc">{MODEL_SPECS.deepfilternet3.description}</p>
           <dl className="model-specs">
@@ -83,20 +83,20 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               <dd>{MODEL_SPECS.deepfilternet3.speedLabel}</dd>
             </div>
             <div>
-              <dt>Runtime</dt>
+              <dt>Best for</dt>
               <dd>{MODEL_SPECS.deepfilternet3.deviceLabel}</dd>
             </div>
             <div>
-              <dt>Storage</dt>
+              <dt>Download</dt>
               <dd className="num">
-                {cacheStatuses.deepfilternet3.cached ? 'Cached' : '22 MB once'}
+                {cacheStatuses.deepfilternet3.cached ? 'Saved' : '22 MB once'}
               </dd>
             </div>
           </dl>
         </div>
       ) : (
         <div className="model-detail">
-          <div className="pro-options" role="radiogroup" aria-label="Pro model choice">
+          <div className="pro-options" role="radiogroup" aria-label="Pro quality option">
             {PRO_MODELS.map((model) => {
               const active = selectedModelId === model.id;
               const cached = cacheStatuses[model.id].cached;
@@ -118,8 +118,12 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     <span className="pro-option-size num">{model.downloadLabel}</span>
                   </div>
                   <div className="pro-option-sub">
-                    <span>{model.sampleRate === 48000 ? 'Full-band 48 kHz' : 'Speech-band 16 kHz'}</span>
-                    <span>{cached ? 'Cached' : 'Downloads once'}</span>
+                    <span>
+                      {model.sampleRate === 48000
+                        ? 'Full natural sound'
+                        : 'Voice focused'}
+                    </span>
+                    <span>{cached ? 'Saved on device' : 'Downloads once'}</span>
                   </div>
                 </button>
               );
@@ -137,10 +141,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               )}
               <span>
                 {webGpu.supported && !webGpu.isMobile
-                  ? `WebGPU ready (${webGpu.adapterName ?? 'GPU'})`
+                  ? `Fast GPU boost ready (${webGpu.adapterName ?? 'Graphics card'})`
                   : webGpu.isMobile
-                    ? 'Mobile device detected'
-                    : 'WebGPU unavailable'}
+                    ? 'Phone or tablet detected'
+                    : 'Fast GPU boost unavailable'}
               </span>
             </div>
 
@@ -148,8 +152,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               <div className="hardware-note-body">
                 <p>
                   {webGpu.isMobile
-                    ? 'Pro models download 57 to 94 MB and use heavy memory on mobile. Standard DeepFilterNet3 is recommended.'
-                    : 'This browser does not expose WebGPU. You can allow slower CPU WASM execution or switch back to DeepFilterNet3.'}
+                    ? 'Pro quality is a larger download (57 to 94 MB) and can feel slow on mobile. Standard mode is recommended here.'
+                    : 'Your browser cannot use graphics acceleration, so Pro quality will run more slowly. You can still try it or switch back to Standard.'}
                 </p>
                 <div className="hardware-note-actions">
                   <label className="check-row">
@@ -162,7 +166,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                         onToggleWasmFallback(e.target.checked);
                       }}
                     />
-                    <span>Allow slow WASM fallback</span>
+                    <span>Run Pro anyway (slower)</span>
                   </label>
                   <button
                     type="button"
@@ -173,7 +177,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                       onSelectModel('deepfilternet3');
                     }}
                   >
-                    Switch to Standard
+                    Use Standard instead
                   </button>
                 </div>
               </div>
@@ -184,7 +188,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
 
       <div className="cache-footnote">
         <HardDrive size={13} strokeWidth={1.5} aria-hidden="true" />
-        <span>Weights stay cached in browser storage after first load.</span>
+        <span>Saved on your device after the first run. No re-downloading needed.</span>
       </div>
     </div>
   );

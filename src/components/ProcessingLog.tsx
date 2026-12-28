@@ -6,11 +6,11 @@ interface ProcessingLogProps {
 }
 
 const ORDERED_STAGES: { id: ProcessingStage; label: string }[] = [
-  { id: 'extracting', label: 'Extracting' },
-  { id: 'loading-model', label: 'Loading model' },
-  { id: 'denoising', label: 'Denoising' },
-  { id: 'polishing', label: 'Polishing' },
-  { id: 'exporting', label: 'Exporting' },
+  { id: 'extracting', label: 'Reading audio' },
+  { id: 'loading-model', label: 'Loading cleaner' },
+  { id: 'denoising', label: 'Removing noise' },
+  { id: 'polishing', label: 'Polishing voice' },
+  { id: 'exporting', label: 'Saving file' },
 ];
 
 export const ProcessingLog: React.FC<ProcessingLogProps> = ({ progress }) => {
