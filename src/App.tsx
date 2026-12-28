@@ -572,13 +572,14 @@ export const App: React.FC = () => {
         <DropZone
           media={media}
           disabled={isProcessing}
+          errorMessage={!media ? errorMessage : null}
           onFileSelected={handleFileSelected}
           onGenerateTestClip={handleGenerateTestClip}
           onClearMedia={handleClearMedia}
           onDemoPlayingChange={setDemoPlaying}
         />
 
-        {errorMessage && (
+        {media && errorMessage && (
           <div className="inline-alert is-error" role="alert">
             <TriangleAlert size={16} strokeWidth={1.6} aria-hidden="true" />
             <span>{errorMessage}</span>

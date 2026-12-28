@@ -639,6 +639,14 @@
   color: var(--color-ink-2);
 }
 
+.dropzone-alert {
+  margin-top: var(--space-sm);
+  max-width: 48ch;
+  width: 100%;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
 .format-block {
   display: flex;
   flex-direction: column;

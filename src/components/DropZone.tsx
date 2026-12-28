@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FileAudio, FileVideo, Upload, X, FlaskConical } from 'lucide-react';
+import { FileAudio, FileVideo, Upload, X, FlaskConical, TriangleAlert } from 'lucide-react';
 import { ACCEPT_ATTRIBUTE, SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from '../engines/engineRegistry';
 import { formatBytes } from '../engines/cache';
 import { SampleShowcase } from './SampleShowcase';
@@ -8,6 +8,7 @@ import type { MediaFileInfo } from '../types/media';
 interface DropZoneProps {
   media: MediaFileInfo | null;
   disabled?: boolean;
+  errorMessage?: string | null;
   onFileSelected: (file: File) => void;
   onGenerateTestClip: () => void;
   onClearMedia: () => void;
@@ -25,6 +26,7 @@ function formatDuration(seconds: number): string {
 export const DropZone: React.FC<DropZoneProps> = ({
   media,
   disabled = false,
+  errorMessage = null,
   onFileSelected,
   onGenerateTestClip,
   onClearMedia,
@@ -166,6 +168,12 @@ export const DropZone: React.FC<DropZoneProps> = ({
               Try sample
             </button>
           </div>
+          {errorMessage && (
+            <div className="inline-alert is-error dropzone-alert" role="alert">
+              <TriangleAlert size={15} strokeWidth={1.6} aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
           <div className="format-block">
             <span className="format-heading">Supported formats</span>
             <div className="format-rows">
