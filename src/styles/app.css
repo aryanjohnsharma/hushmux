@@ -1684,11 +1684,23 @@
 }
 
 .featured-project-logo {
-  height: 40px;
-  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 44px;
+  padding: var(--space-2xs) var(--space-xs);
   flex: none;
+  border-radius: var(--radius-part);
+  border: var(--rule-hair) solid var(--color-footer-rule);
+  background: color-mix(in oklab, var(--color-footer-ink) 8%, transparent);
+  color: var(--color-footer-ink);
+}
+
+.featured-project-svg {
+  width: 100%;
+  height: 100%;
   display: block;
-  filter: invert(1);
 }
 
 .featured-project-body {
