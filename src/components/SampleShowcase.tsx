@@ -336,20 +336,6 @@ export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange 
       onContextMenu={blockContext}
     >
       <div className="showcase-top-bar">
-        <button
-          type="button"
-          className="showcase-play"
-          onClick={handleTogglePlay}
-          disabled={!hasMedia || !videoBlobUrl || (!audioReady && hasMedia)}
-          aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
-        >
-          {isPlaying ? (
-            <Pause size={15} strokeWidth={1.8} aria-hidden="true" />
-          ) : (
-            <Play size={15} strokeWidth={1.8} aria-hidden="true" />
-          )}
-        </button>
-
         <div className="showcase-ab-bar">
           <button
             type="button"
@@ -440,6 +426,19 @@ export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange 
               onContextMenu={blockContext}
               onDragStart={blockContext}
             />
+            <button
+              type="button"
+              className={`showcase-center-play${isPlaying ? ' is-playing' : ''}`}
+              onClick={handleTogglePlay}
+              disabled={!hasMedia || !videoBlobUrl || (!audioReady && hasMedia)}
+              aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
+            >
+              {isPlaying ? (
+                <Pause size={26} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Play size={26} strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </button>
           </>
         ) : (
           <div className="showcase-placeholder">
