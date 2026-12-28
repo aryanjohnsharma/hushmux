@@ -16,6 +16,7 @@ import {
 } from './engines/ffmpegClient';
 import { MODEL_SPECS } from './engines/engineRegistry';
 import { createRemoteStudioEngine } from './engines/remoteStudioHook';
+import { DEMO_SHOWCASE } from './engines/demoSample';
 import { generateSyntheticNoisyClip } from './engines/testClip';
 import { detectWebGpu } from './engines/webGpu';
 import { initUiSounds, uiSound } from './engines/uiSounds';
@@ -161,9 +162,19 @@ export const App: React.FC = () => {
     uiSound.pop();
   }, []);
 
-  const handleGenerateTestClip = useCallback(() => {
-    const file = generateSyntheticNoisyClip();
-    void handleFileSelected(file);
+  const handleGenerateTestClip = useCallback(async () => {
+    try {
+      const res = await fetch(DEMO_SHOWCASE.originalAudioUrl, { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('Sample audio unavailable');
+      const blob = await res.blob();
+      const file = new File([blob], 'hushmux-sample-original.mp3', {
+        type: blob.type || 'audio/mpeg',
+      });
+      await handleFileSelected(file);
+    } catch {
+      const file = generateSyntheticNoisyClip();
+      await handleFileSelected(file);
+    }
   }, [handleFileSelected]);
 
   const handleClearMedia = useCallback(() => {

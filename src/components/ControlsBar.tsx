@@ -55,11 +55,14 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
           disabled={isProcessing}
           className="range-input"
           style={{ '--fader-pct': `${strength}%` } as React.CSSProperties}
-          onChange={(e) => onStrengthChange(Number(e.target.value))}
-          onPointerUp={() => uiSound.click()}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            if (next !== strength) uiSound.tick();
+            onStrengthChange(next);
+          }}
           onKeyUp={(e) => {
             if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
-              uiSound.click();
+              uiSound.tick();
             }
           }}
         />

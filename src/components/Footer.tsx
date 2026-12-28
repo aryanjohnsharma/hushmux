@@ -164,8 +164,8 @@ export const Footer: React.FC = () => {
                   src="/srt-sidecar-logo.svg"
                   alt="SRT Sidecar logo"
                   className="featured-project-logo"
-                  width={42}
-                  height={42}
+                  width={68}
+                  height={40}
                 />
                 <div className="featured-project-body">
                   <span className="featured-project-name">
@@ -182,9 +182,16 @@ export const Footer: React.FC = () => {
 
           <div className="footer-bottom">
             <span className="footer-local-note">100% browser-side audio &amp; video cleanup</span>
-            <div className="footer-legal-pill">
+            <a
+              href={ABOUT_ME_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-legal-pill"
+              onClick={() => uiSound.click()}
+            >
               <span>© {new Date().getFullYear()} Aryan Sharma</span>
-            </div>
+              <ArrowUpRight size={13} strokeWidth={1.7} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </footer>

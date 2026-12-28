@@ -158,24 +158,35 @@ export const DropZone: React.FC<DropZoneProps> = ({
             </button>
             <button
               type="button"
-              className="btn btn--secondary"
+              className="btn btn--secondary btn--sample"
               disabled={disabled}
               onClick={onGenerateTestClip}
             >
-              <FlaskConical size={16} strokeWidth={1.5} aria-hidden="true" />
-              Generate test clip
+              <FlaskConical size={14} strokeWidth={1.6} aria-hidden="true" />
+              Try sample
             </button>
           </div>
-          <dl className="format-list">
-            <div>
-              <dt>Audio</dt>
-              <dd>{SUPPORTED_AUDIO_EXTENSIONS.join(', ')}</dd>
+          <div className="format-block">
+            <span className="format-heading">Supported formats</span>
+            <div className="format-rows">
+              <div className="format-row">
+                <span className="format-kind">Audio</span>
+                <ul className="format-chips" aria-label="Supported audio formats">
+                  {SUPPORTED_AUDIO_EXTENSIONS.map((ext) => (
+                    <li key={ext} className="format-chip">{ext}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="format-row">
+                <span className="format-kind">Video</span>
+                <ul className="format-chips" aria-label="Supported video formats">
+                  {SUPPORTED_VIDEO_EXTENSIONS.map((ext) => (
+                    <li key={ext} className="format-chip">{ext}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div>
-              <dt>Video</dt>
-              <dd>{SUPPORTED_VIDEO_EXTENSIONS.join(', ')}</dd>
-            </div>
-          </dl>
+          </div>
         </div>
       </section>
 

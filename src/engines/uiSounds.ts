@@ -47,10 +47,50 @@ export function isUiSoundsMuted(): boolean {
   return currentMuted;
 }
 
+let lastTickAt = 0;
+let tickCtx: AudioContext | null = null;
+
+function playSoftDetentTick(): void {
+  if (currentMuted || typeof window === 'undefined') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const nowMs = performance.now();
+  if (nowMs - lastTickAt < 34) return;
+  lastTickAt = nowMs;
+
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!tickCtx) tickCtx = new AudioCtx();
+    if (tickCtx.state === 'suspended') {
+      void tickCtx.resume();
+    }
+    const t = tickCtx.currentTime;
+    const osc = tickCtx.createOscillator();
+    const gain = tickCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1180, t);
+    osc.frequency.exponentialRampToValueAtTime(540, t + 0.014);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.055, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+    osc.connect(gain);
+    gain.connect(tickCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.02);
+  } catch {
+    // Non-fatal if Web Audio is unavailable.
+  }
+}
+
 export const uiSound = {
   click: () => {
     if (!initialized) initUiSounds();
     tiks.click();
+  },
+  tick: () => {
+    if (!initialized) initUiSounds();
+    playSoftDetentTick();
   },
   toggle: (on: boolean) => {
     if (!initialized) initUiSounds();
