@@ -110,7 +110,7 @@ export const Footer: React.FC = () => {
                 type="button"
                 className="footer-btn footer-btn--secondary"
                 onClick={() => {
-                  uiSound.pop();
+                  uiSound.open();
                   setUpiOpen(true);
                 }}
               >

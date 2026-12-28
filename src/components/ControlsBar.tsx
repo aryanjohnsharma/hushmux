@@ -92,7 +92,7 @@ export const ControlsBar: React.FC<ControlsBarProps> = ({
               className={`seg-btn${polishPreset === opt.id ? ' is-selected' : ''}`}
               disabled={isProcessing}
               onClick={() => {
-                if (polishPreset !== opt.id) uiSound.click();
+                if (polishPreset !== opt.id) uiSound.select();
                 onPolishPresetChange(opt.id);
               }}
             >

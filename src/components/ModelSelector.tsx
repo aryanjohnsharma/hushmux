@@ -109,7 +109,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   className={`pro-option${active ? ' is-selected' : ''}`}
                   disabled={disabled}
                   onClick={() => {
-                    if (!active) uiSound.click();
+                    if (!active) uiSound.select();
                     onSelectModel(model.id);
                   }}
                 >

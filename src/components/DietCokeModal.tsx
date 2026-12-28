@@ -67,7 +67,7 @@ export const DietCokeModal: React.FC<DietCokeModalProps> = ({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        uiSound.click();
+        uiSound.close();
         onClose();
       }
     };
@@ -94,7 +94,7 @@ export const DietCokeModal: React.FC<DietCokeModalProps> = ({
       document.execCommand('copy');
       document.body.removeChild(helper);
     }
-    uiSound.success();
+    uiSound.success('subtle');
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
@@ -106,7 +106,7 @@ export const DietCokeModal: React.FC<DietCokeModalProps> = ({
       aria-modal="true"
       aria-labelledby="upi-modal-title"
       onClick={() => {
-        uiSound.click();
+        uiSound.close();
         onClose();
       }}
     >
@@ -119,7 +119,7 @@ export const DietCokeModal: React.FC<DietCokeModalProps> = ({
             className="upi-close"
             aria-label="Close UPI QR code"
             onClick={() => {
-              uiSound.click();
+              uiSound.close();
               onClose();
             }}
           >
@@ -156,7 +156,7 @@ export const DietCokeModal: React.FC<DietCokeModalProps> = ({
               aria-pressed={amount === value}
               className={`upi-amount-chip${amount === value ? ' is-active' : ''}`}
               onClick={() => {
-                uiSound.click();
+                uiSound.select();
                 setAmount(value);
               }}
             >

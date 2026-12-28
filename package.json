@@ -10,13 +10,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anaarsonist/ruido": "^0.2.4",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource/figtree": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
-    "@rexa-developer/tiks": "^0.3.0",
     "@workadventure/noise-suppression": "^0.2.0",
     "lucide-react": "^0.469.0",
     "ogl": "^1.0.11",

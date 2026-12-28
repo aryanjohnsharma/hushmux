@@ -1,9 +1,23 @@
-import { tiks } from '@rexa-developer/tiks';
+import { defineCue, play, setEnabled, setTheme, setVolume } from '@anaarsonist/ruido';
+import { tick as tickLayer } from '@anaarsonist/ruido/layers';
+import { wood } from '@anaarsonist/ruido/themes';
 
 const MUTE_STORAGE_KEY = 'hushmux-ui-sounds-muted';
 
+// Very quiet wood-material detent tick that blends naturally with the wood theme.
+const detentTick = defineCue({
+  room: 0.12,
+  layers: [
+    tickLayer(1120, {
+      decay: 0.016,
+      peak: 0.09,
+    }),
+  ],
+});
+
 let initialized = false;
 let currentMuted = false;
+let lastTickAt = 0;
 
 function readStoredMuted(): boolean {
   if (typeof window === 'undefined') return false;
@@ -14,15 +28,17 @@ function readStoredMuted(): boolean {
   }
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
 export function initUiSounds(): boolean {
   if (initialized) return currentMuted;
   currentMuted = readStoredMuted();
-  tiks.init({
-    theme: 'soft',
-    volume: 0.24,
-    muted: currentMuted,
-    respectReducedMotion: true,
-  });
+  setTheme(wood);
+  setVolume(0.32);
+  setEnabled(!currentMuted && !prefersReducedMotion());
   initialized = true;
   return currentMuted;
 }
@@ -30,11 +46,7 @@ export function initUiSounds(): boolean {
 export function setUiSoundsMuted(muted: boolean): void {
   if (!initialized) initUiSounds();
   currentMuted = muted;
-  if (muted) {
-    tiks.mute();
-  } else {
-    tiks.unmute();
-  }
+  setEnabled(!muted && !prefersReducedMotion());
   try {
     window.localStorage.setItem(MUTE_STORAGE_KEY, muted ? '1' : '0');
   } catch {
@@ -47,77 +59,54 @@ export function isUiSoundsMuted(): boolean {
   return currentMuted;
 }
 
-let lastTickAt = 0;
-let tickCtx: AudioContext | null = null;
-
-function playSoftDetentTick(): void {
-  if (currentMuted || typeof window === 'undefined') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  const nowMs = performance.now();
-  if (nowMs - lastTickAt < 34) return;
-  lastTickAt = nowMs;
-
+function safePlay(
+  cue: Parameters<typeof play>[0],
+  options?: Parameters<typeof play>[1]
+): void {
+  if (!initialized) initUiSounds();
+  if (currentMuted || prefersReducedMotion()) return;
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!tickCtx) tickCtx = new AudioCtx();
-    if (tickCtx.state === 'suspended') {
-      void tickCtx.resume();
-    }
-    const t = tickCtx.currentTime;
-    const osc = tickCtx.createOscillator();
-    const gain = tickCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(1180, t);
-    osc.frequency.exponentialRampToValueAtTime(540, t + 0.014);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.055, t + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
-    osc.connect(gain);
-    gain.connect(tickCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.02);
+    play(cue, options);
   } catch {
-    // Non-fatal if Web Audio is unavailable.
+    // Non-fatal if Web Audio is unavailable or blocked.
   }
 }
 
 export const uiSound = {
-  click: () => {
-    if (!initialized) initUiSounds();
-    tiks.click();
-  },
+  /** Subtle button or link press */
+  tap: (emphasis: 'subtle' | 'normal' | 'strong' = 'normal') =>
+    safePlay('tap', { emphasis }),
+  /** Alias kept for compatibility across existing handlers */
+  click: () => safePlay('tap', { emphasis: 'normal' }),
+  /** Option, tab, or preset selection */
+  select: () => safePlay('select', { emphasis: 'normal' }),
+  /** Switch or checkbox state change */
+  toggle: (on: boolean) =>
+    safePlay('toggle', { emphasis: on ? 'normal' : 'subtle', pitch: on ? 2 : -1 }),
+  /** Dialog or drawer opened */
+  open: () => safePlay('open', { emphasis: 'normal' }),
+  /** Dialog or drawer dismissed */
+  close: () => safePlay('close', { emphasis: 'subtle' }),
+  /** Soft throttled detent tick for range sliders */
   tick: () => {
     if (!initialized) initUiSounds();
-    playSoftDetentTick();
+    if (currentMuted || prefersReducedMotion()) return;
+    const nowMs = performance.now();
+    if (nowMs - lastTickAt < 34) return;
+    lastTickAt = nowMs;
+    safePlay(detentTick, { emphasis: 'subtle' });
   },
-  toggle: (on: boolean) => {
-    if (!initialized) initUiSounds();
-    tiks.toggle(on);
-  },
-  pop: () => {
-    if (!initialized) initUiSounds();
-    tiks.pop();
-  },
-  swoosh: () => {
-    if (!initialized) initUiSounds();
-    tiks.swoosh();
-  },
-  success: () => {
-    if (!initialized) initUiSounds();
-    tiks.success();
-  },
-  warning: () => {
-    if (!initialized) initUiSounds();
-    tiks.warning();
-  },
-  error: () => {
-    if (!initialized) initUiSounds();
-    tiks.error();
-  },
-  notify: () => {
-    if (!initialized) initUiSounds();
-    tiks.notify();
-  },
+  /** Friendly reveal / pop (mapped to wood open cue) */
+  pop: () => safePlay('open', { emphasis: 'subtle' }),
+  /** Soft navigation transition (mapped to wood tap subtle) */
+  swoosh: () => safePlay('tap', { emphasis: 'subtle' }),
+  /** Completed action or successful clean */
+  success: (emphasis: 'subtle' | 'normal' | 'strong' = 'strong') =>
+    safePlay('success', { emphasis }),
+  /** Non-fatal notice needing attention */
+  warning: () => safePlay('warning', { emphasis: 'normal' }),
+  /** Failure or invalid input */
+  error: () => safePlay('error', { emphasis: 'normal' }),
+  /** Download or arrival cue */
+  notify: () => safePlay('notify', { emphasis: 'normal' }),
 };
