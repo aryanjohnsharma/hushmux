@@ -58,6 +58,8 @@
   --color-footer-accent-ink: oklch(16% 0.025 195);
   --color-qr-bg: oklch(99% 0.002 90);
   --color-overlay: oklch(6% 0.015 258 / 0.68);
+  --color-chroma-r: oklch(70% 0.19 28);
+  --color-chroma-b: oklch(74% 0.15 205);
   --filter-footer-badge: drop-shadow(0 16px 28px oklch(4% 0.01 80 / 0.35));
 
   --metal-hi: oklch(98% 0.004 85);

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { uiSound } from '../engines/uiSounds';
 
-const HOLD_MS = 1550;
-const EXIT_MS = 450;
+const HOLD_MS = 1480;
+const EXIT_MS = 520;
+const LOCK_SOUND_MS = 460;
 
 export const BootLoader: React.FC = () => {
-  const [phase, setPhase] = useState<'loading' | 'exiting' | 'done'>('loading');
-  const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState<'active' | 'exiting' | 'done'>('active');
 
   useEffect(() => {
     const reduced =
@@ -13,28 +14,17 @@ export const BootLoader: React.FC = () => {
       (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
     if (reduced) {
-      setProgress(100);
-      const t = window.setTimeout(() => setPhase('done'), 180);
+      const t = window.setTimeout(() => setPhase('done'), 200);
       return () => window.clearTimeout(t);
     }
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const start = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / HOLD_MS);
-      // Smooth cubic ease-out that settles right before the exit veil lifts
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
-      if (t < 1) {
-        raf = window.requestAnimationFrame(tick);
-      }
-    };
-    raf = window.requestAnimationFrame(tick);
+    // Plays the wood studio lock-in cue if Web Audio is allowed/unlocked.
+    const soundTimer = window.setTimeout(() => {
+      uiSound.lockIn();
+    }, LOCK_SOUND_MS);
 
     const exitTimer = window.setTimeout(() => {
       setPhase('exiting');
@@ -46,7 +36,7 @@ export const BootLoader: React.FC = () => {
     }, HOLD_MS + EXIT_MS);
 
     return () => {
-      window.cancelAnimationFrame(raf);
+      window.clearTimeout(soundTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
       document.body.style.overflow = previousOverflow;
@@ -59,30 +49,17 @@ export const BootLoader: React.FC = () => {
     <div
       className={`boot-loader${phase === 'exiting' ? ' is-exiting' : ''}`}
       role="status"
-      aria-live="polite"
-      aria-label="Loading HushMux"
+      aria-label="HushMux"
     >
       <div className="boot-loader-grain" aria-hidden="true" />
-      <div className="boot-loader-glow" aria-hidden="true" />
+      <div className="boot-loader-scan" aria-hidden="true" />
 
-      <div className="boot-loader-core">
-        <div className="boot-loader-mark-wrap">
-          <span className="boot-loader-mark" aria-hidden="true" />
-        </div>
-
-        <div className="boot-loader-track" aria-hidden="true">
-          <span
-            className="boot-loader-fill"
-            style={{ transform: `scaleX(${progress / 100})` }}
-          />
-        </div>
-
-        <div className="boot-loader-meta">
-          <span className="boot-loader-label">
-            {progress < 100 ? 'Local audio studio' : 'Ready'}
-          </span>
-          <span className="boot-loader-pct num">{String(progress).padStart(2, '0')}%</span>
-        </div>
+      <div className="boot-logo-stage" aria-hidden="true">
+        <span className="boot-logo-layer boot-logo-layer--r" />
+        <span className="boot-logo-layer boot-logo-layer--b" />
+        <span className="boot-logo-layer boot-logo-layer--slice-a" />
+        <span className="boot-logo-layer boot-logo-layer--slice-b" />
+        <span className="boot-logo-layer boot-logo-layer--main" />
       </div>
     </div>
   );

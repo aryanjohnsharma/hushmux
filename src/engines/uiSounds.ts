@@ -1,5 +1,5 @@
 import { defineCue, play, setEnabled, setTheme, setVolume } from '@anaarsonist/ruido';
-import { tick as tickLayer } from '@anaarsonist/ruido/layers';
+import { struck, tick as tickLayer } from '@anaarsonist/ruido/layers';
 import { wood } from '@anaarsonist/ruido/themes';
 
 const MUTE_STORAGE_KEY = 'hushmux-ui-sounds-muted';
@@ -11,6 +11,31 @@ const detentTick = defineCue({
     tickLayer(1120, {
       decay: 0.016,
       peak: 0.09,
+    }),
+  ],
+});
+
+// Subtle studio lock-in cue for the chromatic logo reveal on entry.
+const studioLockIn = defineCue({
+  room: 0.28,
+  layers: [
+    tickLayer(680, {
+      decay: 0.022,
+      peak: 0.08,
+    }),
+    struck({
+      frequency: 262,
+      material: 'wood',
+      decay: 0.28,
+      peak: 0.12,
+      offset: 0.02,
+    }),
+    struck({
+      frequency: 392,
+      material: 'marimba',
+      decay: 0.42,
+      peak: 0.08,
+      offset: 0.045,
     }),
   ],
 });
@@ -98,6 +123,8 @@ export const uiSound = {
   },
   /** Friendly reveal / pop (mapped to wood open cue) */
   pop: () => safePlay('open', { emphasis: 'subtle' }),
+  /** Studio chromatic logo lock-in cue (wood + marimba) */
+  lockIn: () => safePlay(studioLockIn, { emphasis: 'subtle' }),
   /** Soft navigation transition (mapped to wood tap subtle) */
   swoosh: () => safePlay('tap', { emphasis: 'subtle' }),
   /** Completed action or successful clean */
