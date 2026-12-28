@@ -15,7 +15,11 @@ import {
   probeMediaFile,
   remuxVideoWithCleanedAudio,
 } from './engines/ffmpegClient';
-import { MODEL_SPECS } from './engines/engineRegistry';
+import {
+  MODEL_SPECS,
+  SUPPORTED_AUDIO_EXTENSIONS,
+  SUPPORTED_VIDEO_EXTENSIONS,
+} from './engines/engineRegistry';
 import { createRemoteStudioEngine } from './engines/remoteStudioHook';
 import { DEMO_SHOWCASE } from './engines/demoSample';
 import { generateSyntheticNoisyClip } from './engines/testClip';
@@ -140,6 +144,21 @@ export const App: React.FC = () => {
   };
 
   const handleFileSelected = useCallback(async (file: File) => {
+    const ext = getExtension(file.name);
+    const mime = (file.type || '').toLowerCase();
+    const isSupportedExt =
+      SUPPORTED_AUDIO_EXTENSIONS.includes(ext) ||
+      SUPPORTED_VIDEO_EXTENSIONS.includes(ext);
+    const isSupportedMime = mime.startsWith('audio/') || mime.startsWith('video/');
+
+    if (!isSupportedExt && !isSupportedMime) {
+      uiSound.error();
+      setErrorMessage(
+        `"${file.name}" is not a video or audio file. Please choose a supported format (MP3, WAV, M4A, AAC, FLAC, OGG, MP4, MOV, WebM, or MKV).`
+      );
+      return;
+    }
+
     setErrorMessage(null);
     setRemuxError(null);
     setResult(null);
@@ -150,7 +169,7 @@ export const App: React.FC = () => {
     setMedia({
       file,
       name: file.name,
-      extension: getExtension(file.name),
+      extension: ext,
       mimeType: file.type || 'application/octet-stream',
       sizeBytes: file.size,
       isVideo: probed.isVideo,
@@ -219,7 +238,7 @@ export const App: React.FC = () => {
     if (spec.tier === 'pro' && !webGpu.supported && !allowWasmFallbackForPro) {
       uiSound.error();
       setErrorMessage(
-        'WebGPU is unavailable in this browser. Enable "Allow slow WASM fallback" or switch to Standard DeepFilterNet3.'
+        'Fast GPU boost is unavailable in this browser. Enable "Run Pro anyway (slower)" or switch to Standard mode.'
       );
       return;
     }
