@@ -19,10 +19,11 @@ export interface DemoShowcaseConfig {
 }
 
 export const DEMO_SHOWCASE: DemoShowcaseConfig = {
-  configured: false,
+  configured: true,
   label: 'sample.mp4',
-  durationSeconds: 10,
+  durationSeconds: 4.88,
   videoUrl: '/demo/sample.mp4',
-  originalAudioUrl: '/demo/sample-original.wav',
-  cleanedAudioUrl: '/demo/sample-cleaned.wav',
+  originalAudioUrl: '/demo/sample-original.mp3',
+  cleanedAudioUrl: '/demo/sample-cleaned.mp3',
+  posterUrl: '/demo/sample-poster.jpg',
 };

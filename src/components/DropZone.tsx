@@ -104,39 +104,39 @@ export const DropZone: React.FC<DropZoneProps> = ({
   }
 
   return (
-    <section
-      className={`dropzone${dragging ? ' is-dragging' : ''}`}
-      onDragEnter={(e) => {
-        e.preventDefault();
-        if (!disabled) setDragging(true);
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        if (!disabled) setDragging(true);
-      }}
-      onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setDragging(false);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        handleFiles(e.dataTransfer.files);
-      }}
-    >
-      <div className="grain-layer" aria-hidden="true" />
-      <input
-        ref={inputRef}
-        id="hushmux-file-input"
-        type="file"
-        accept={ACCEPT_ATTRIBUTE}
-        className="visually-hidden"
-        disabled={disabled}
-        onChange={(e) => {
-          handleFiles(e.target.files);
-          e.target.value = '';
+    <div className="hero-split">
+      <section
+        className={`dropzone${dragging ? ' is-dragging' : ''}`}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          if (!disabled) setDragging(true);
         }}
-      />
-      <div className="hero-split">
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!disabled) setDragging(true);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) setDragging(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handleFiles(e.dataTransfer.files);
+        }}
+      >
+        <div className="grain-layer" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          id="hushmux-file-input"
+          type="file"
+          accept={ACCEPT_ATTRIBUTE}
+          className="visually-hidden"
+          disabled={disabled}
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
         <div className="dropzone-inner">
           <div className="dropzone-icon" aria-hidden="true">
             <Upload size={26} strokeWidth={1.4} />
@@ -175,9 +175,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
             </div>
           </dl>
         </div>
+      </section>
 
-        <SampleShowcase />
-      </div>
-    </section>
+      <SampleShowcase />
+    </div>
   );
 };
