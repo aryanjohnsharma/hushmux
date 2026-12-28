@@ -56,6 +56,8 @@
   --color-footer-pill-ink: oklch(18% 0.01 80);
   --color-footer-accent: oklch(66% 0.095 190);
   --color-footer-accent-ink: oklch(16% 0.025 195);
+  --color-qr-bg: oklch(99% 0.002 90);
+  --color-overlay: oklch(6% 0.015 258 / 0.68);
   --filter-footer-badge: drop-shadow(0 16px 28px oklch(4% 0.01 80 / 0.35));
 
   --metal-hi: oklch(98% 0.004 85);

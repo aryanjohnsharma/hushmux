@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Star, User } from 'lucide-react';
 import { uiSound } from '../engines/uiSounds';
+import { DietCokeModal } from './DietCokeModal';
 
 const REPO_URL = 'https://github.com/aryanjohnsharma/hushmux';
 const ABOUT_ME_URL = 'https://aryanjohnsharma.github.io';
@@ -25,7 +26,9 @@ const DietCokeIcon: React.FC = () => (
 
 export const Footer: React.FC = () => {
   const footerRef = useRef<HTMLElement | null>(null);
+  const dietCokeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [state, setState] = useState<'visible' | 'pending'>('visible');
+  const [upiOpen, setUpiOpen] = useState(false);
 
   useEffect(() => {
     const el = footerRef.current;
@@ -102,16 +105,18 @@ export const Footer: React.FC = () => {
                 <User size={16} strokeWidth={1.6} aria-hidden="true" />
                 <span>About Me</span>
               </a>
-              <a
-                href={ABOUT_ME_URL}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                ref={dietCokeBtnRef}
+                type="button"
                 className="footer-btn footer-btn--secondary"
-                onClick={() => uiSound.click()}
+                onClick={() => {
+                  uiSound.pop();
+                  setUpiOpen(true);
+                }}
               >
                 <DietCokeIcon />
                 <span>Buy me a Diet Coke</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -183,6 +188,12 @@ export const Footer: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <DietCokeModal
+        open={upiOpen}
+        onClose={() => setUpiOpen(false)}
+        returnFocusRef={dietCokeBtnRef}
+      />
     </div>
   );
 };
