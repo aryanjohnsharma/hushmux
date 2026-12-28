@@ -143,9 +143,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
           <div className="dropzone-icon" aria-hidden="true">
             <Upload size={26} strokeWidth={1.4} />
           </div>
-          <h1 className="dropzone-title">Hush the noise, mux it back.</h1>
+          <h1 className="dropzone-title">Remove background noise in seconds.</h1>
           <p className="dropzone-copy">
-            Drop an audio or video recording to clean it on this device. No uploads, no video re-encoding.
+            Drop any video or audio file to make your voice clear and crisp. Works right on your device with no uploads and zero quality loss.
           </p>
           <div className="dropzone-actions">
             <button
