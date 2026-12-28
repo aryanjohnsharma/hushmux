@@ -140,10 +140,10 @@ export const SampleShowcase: React.FC = () => {
           </>
         ) : (
           <div className="showcase-placeholder">
-            <Film size={28} strokeWidth={1.35} aria-hidden="true" />
-            <p className="showcase-placeholder-title">Sample video preview</p>
+            <Film size={24} strokeWidth={1.35} aria-hidden="true" />
+            <p className="showcase-placeholder-title">9:16 sample preview</p>
             <p className="showcase-placeholder-sub">
-              Add your demo clip to <code>public/demo/sample.mp4</code> with Original and Cleaned audio tracks to activate synced playback here.
+              10 s vertical clip ready for <code>sample.mp4</code> with Original and Cleaned audio tracks.
             </p>
           </div>
         )}

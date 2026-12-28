@@ -291,7 +291,7 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: var(--space-xl);
   align-items: center;
   width: 100%;
@@ -330,12 +330,15 @@
   max-width: 500px;
 }
 
-/* Adobe Podcast-style hero sample video showcase */
+/* Adobe Podcast-style hero sample video showcase (9:16 vertical) */
 .showcase-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-md);
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 288px;
+  justify-self: center;
+  padding: var(--space-sm);
   border-radius: var(--radius-card);
   background: linear-gradient(var(--color-paper-2), var(--color-paper-3));
   box-shadow: var(--edge-light), var(--shadow-panel);
@@ -343,8 +346,9 @@
 
 .showcase-viewport {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 9 / 16;
   width: 100%;
+  max-height: 410px;
   border-radius: var(--space-sm);
   background: var(--color-bed);
   box-shadow: var(--shadow-inset);
