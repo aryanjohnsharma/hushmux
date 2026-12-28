@@ -11,12 +11,10 @@ function formatShortTime(sec: number): string {
 }
 
 /**
- * Adobe Podcast-style hero showcase panel.
- * Displays a 16:9 sample video viewport, play/scrub transport bar,
- * and a centered Original [switch] Cleaned toggle directly below.
- *
- * Until the user supplies real files in `public/demo/`, displays a clean
- * ready-to-wire preview slot with interactive A/B toggle preview.
+ * Adobe Podcast-style 9:16 hero showcase panel.
+ * Loads media into ephemeral Blob URLs and places an interaction shield over
+ * the video element to disable right-click menus, drag-to-save, PiP, and
+ * direct DOM src inspection.
  */
 export const SampleShowcase: React.FC = () => {
   const [enhanced, setEnhanced] = useState(true);
@@ -24,12 +22,45 @@ export const SampleShowcase: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(DEMO_SHOWCASE.durationSeconds);
 
+  const [videoBlobUrl, setVideoBlobUrl] = useState<string>('');
+  const [origBlobUrl, setOrigBlobUrl] = useState<string>('');
+  const [cleanBlobUrl, setCleanBlobUrl] = useState<string>('');
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const origAudioRef = useRef<HTMLAudioElement | null>(null);
   const cleanAudioRef = useRef<HTMLAudioElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
   const hasMedia = DEMO_SHOWCASE.configured;
+
+  // Load demo video and audio via fetch -> Blob URL so raw paths are not exposed in DOM src attributes
+  useEffect(() => {
+    if (!hasMedia) return;
+    let active = true;
+    const urls: string[] = [];
+
+    const loadBlob = async (path: string, setter: (url: string) => void) => {
+      try {
+        const res = await fetch(path, { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        if (active) setter(url);
+      } catch {
+        // Silent fallback if aborted.
+      }
+    };
+
+    void loadBlob(DEMO_SHOWCASE.videoUrl, setVideoBlobUrl);
+    void loadBlob(DEMO_SHOWCASE.originalAudioUrl, setOrigBlobUrl);
+    void loadBlob(DEMO_SHOWCASE.cleanedAudioUrl, setCleanBlobUrl);
+
+    return () => {
+      active = false;
+      for (const u of urls) URL.revokeObjectURL(u);
+    };
+  }, [hasMedia]);
 
   // Sync mute across dual audio tracks on toggle
   useEffect(() => {
@@ -60,13 +91,11 @@ export const SampleShowcase: React.FC = () => {
 
   const handleTogglePlay = async () => {
     uiSound.click();
-    if (!hasMedia) {
-      return;
-    }
+    if (!hasMedia) return;
     const v = videoRef.current;
     const o = origAudioRef.current;
     const c = cleanAudioRef.current;
-    if (!v) return;
+    if (!v || !videoBlobUrl) return;
 
     if (isPlaying) {
       v.pause();
@@ -86,8 +115,8 @@ export const SampleShowcase: React.FC = () => {
       try {
         await Promise.all([
           v.play(),
-          o ? o.play() : Promise.resolve(),
-          c ? c.play() : Promise.resolve(),
+          o && origBlobUrl ? o.play() : Promise.resolve(),
+          c && cleanBlobUrl ? c.play() : Promise.resolve(),
         ]);
         setIsPlaying(true);
       } catch {
@@ -110,21 +139,40 @@ export const SampleShowcase: React.FC = () => {
     setEnhanced(nextEnhanced);
   };
 
+  const blockContext = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   const pct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
-    <aside id="sample" className="showcase-panel" aria-label="Sample before and after preview">
-      <div className="showcase-viewport">
+    <aside
+      id="sample"
+      className="showcase-panel"
+      aria-label="Sample before and after preview"
+      onContextMenu={blockContext}
+    >
+      <div
+        className="showcase-viewport showcase-protected"
+        onContextMenu={blockContext}
+        onDragStart={blockContext}
+      >
         {hasMedia ? (
           <>
             <video
               ref={videoRef}
-              src={DEMO_SHOWCASE.videoUrl}
+              src={videoBlobUrl || undefined}
               poster={DEMO_SHOWCASE.posterUrl}
               muted
               playsInline
               preload="metadata"
-              onClick={handleTogglePlay}
+              draggable={false}
+              controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
+              disablePictureInPicture
+              disableRemotePlayback
+              onContextMenu={blockContext}
+              onDragStart={blockContext}
               onLoadedMetadata={(e) => {
                 const d = e.currentTarget.duration;
                 if (Number.isFinite(d) && d > 0) setDuration(d);
@@ -135,8 +183,30 @@ export const SampleShowcase: React.FC = () => {
                 cleanAudioRef.current?.pause();
               }}
             />
-            <audio ref={origAudioRef} src={DEMO_SHOWCASE.originalAudioUrl} preload="auto" />
-            <audio ref={cleanAudioRef} src={DEMO_SHOWCASE.cleanedAudioUrl} preload="auto" />
+            {/* Transparent shield intercepts right-click, long-press, and drag on the video */}
+            <div
+              className="showcase-shield"
+              role="button"
+              tabIndex={-1}
+              aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
+              onClick={handleTogglePlay}
+              onContextMenu={blockContext}
+              onDragStart={blockContext}
+            />
+            <audio
+              ref={origAudioRef}
+              src={origBlobUrl || undefined}
+              preload="auto"
+              controlsList="nodownload"
+              onContextMenu={blockContext}
+            />
+            <audio
+              ref={cleanAudioRef}
+              src={cleanBlobUrl || undefined}
+              preload="auto"
+              controlsList="nodownload"
+              onContextMenu={blockContext}
+            />
           </>
         ) : (
           <div className="showcase-placeholder">
@@ -154,7 +224,7 @@ export const SampleShowcase: React.FC = () => {
           type="button"
           className="showcase-play"
           onClick={handleTogglePlay}
-          disabled={!hasMedia}
+          disabled={!hasMedia || !videoBlobUrl}
           aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
         >
           {isPlaying ? (
