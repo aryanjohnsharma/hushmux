@@ -153,9 +153,7 @@ export const App: React.FC = () => {
 
     if (!isSupportedExt && !isSupportedMime) {
       uiSound.error();
-      setErrorMessage(
-        `"${file.name}" is not a video or audio file. Please choose a supported format (MP3, WAV, M4A, AAC, FLAC, OGG, MP4, MOV, WebM, or MKV).`
-      );
+      setErrorMessage('Not a video or audio file. Pick a format listed below.');
       return;
     }
 
