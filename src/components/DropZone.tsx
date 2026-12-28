@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FileAudio, FileVideo, Upload, X, FlaskConical, TriangleAlert } from 'lucide-react';
+import { Check, FileAudio, FileVideo, Upload, X, FlaskConical, TriangleAlert, Pencil } from 'lucide-react';
 import { ACCEPT_ATTRIBUTE, SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from '../engines/engineRegistry';
 import { formatBytes } from '../engines/cache';
 import { SampleShowcase } from './SampleShowcase';
@@ -10,6 +10,7 @@ interface DropZoneProps {
   disabled?: boolean;
   errorMessage?: string | null;
   onFileSelected: (file: File) => void;
+  onRenameMedia: (newName: string) => void;
   onGenerateTestClip: () => void;
   onClearMedia: () => void;
   onDemoPlayingChange?: (playing: boolean) => void;
@@ -28,16 +29,44 @@ export const DropZone: React.FC<DropZoneProps> = ({
   disabled = false,
   errorMessage = null,
   onFileSelected,
+  onRenameMedia,
   onGenerateTestClip,
   onClearMedia,
   onDemoPlayingChange,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState('');
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0 || disabled) return;
     onFileSelected(files[0]);
+  };
+
+  const beginRename = () => {
+    if (!media || disabled) return;
+    setDraftName(media.name);
+    setEditingName(true);
+    window.requestAnimationFrame(() => {
+      const el = renameInputRef.current;
+      if (el) {
+        el.focus();
+        const dot = media.name.lastIndexOf('.');
+        el.setSelectionRange(0, dot > 0 ? dot : media.name.length);
+      }
+    });
+  };
+
+  const commitRename = () => {
+    if (!media) return;
+    const cleaned = draftName.trim();
+    setEditingName(false);
+    if (!cleaned || cleaned === media.name) return;
+    const hasDot = cleaned.includes('.');
+    const finalName = hasDot ? cleaned : `${cleaned}.${media.extension}`;
+    onRenameMedia(finalName);
   };
 
   if (media) {
@@ -48,7 +77,55 @@ export const DropZone: React.FC<DropZoneProps> = ({
             {media.isVideo ? <FileVideo size={20} strokeWidth={1.5} /> : <FileAudio size={20} strokeWidth={1.5} />}
           </div>
           <div className="media-meta">
-            <h2 className="media-filename">{media.name}</h2>
+            <div className="media-filename-row">
+              {editingName ? (
+                <form
+                  className="media-rename-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    commitRename();
+                  }}
+                >
+                  <input
+                    ref={renameInputRef}
+                    type="text"
+                    className="media-rename-input"
+                    value={draftName}
+                    aria-label="Project file name"
+                    onChange={(e) => setDraftName(e.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setEditingName(false);
+                      }
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="media-rename-btn"
+                    aria-label="Save name"
+                    title="Save name"
+                    onMouseDown={(e) => e.preventDefault()}
+                  >
+                    <Check size={14} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <h2 className="media-filename">{media.name}</h2>
+                  <button
+                    type="button"
+                    className="media-rename-btn"
+                    onClick={beginRename}
+                    disabled={disabled}
+                    aria-label="Rename project"
+                    title="Rename project"
+                  >
+                    <Pencil size={13} strokeWidth={1.7} aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
             <dl className="media-facts">
               <div>
                 <dt>Format</dt>

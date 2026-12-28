@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Moon, Trash2, TriangleAlert, Sun } from 'lucide-react';
+import { HardDrive, Moon, Trash2, TriangleAlert, Sun } from 'lucide-react';
 import { DropZone } from './components/DropZone';
 import { ModelSelector } from './components/ModelSelector';
 import { ControlsBar } from './components/ControlsBar';
@@ -79,6 +79,7 @@ export const App: React.FC = () => {
   );
   const [activeNav, setActiveNav] = useState<'home' | 'about'>('home');
   const [demoPlaying, setDemoPlaying] = useState(false);
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -205,6 +206,11 @@ export const App: React.FC = () => {
     setProgress(IDLE_PROGRESS);
     extractedWavRef.current = null;
   }, [isProcessing]);
+
+  const handleRenameMedia = useCallback((newName: string) => {
+    setMedia((prev) => (prev ? { ...prev, name: newName } : prev));
+    uiSound.success('subtle');
+  }, []);
 
   const handleClearCache = useCallback(async () => {
     uiSound.swoosh();
@@ -459,18 +465,56 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleNavClick = useCallback((section: 'home' | 'about') => {
-    uiSound.click();
-    setActiveNav(section);
-    if (section === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById('about');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+  const handleConfirmGoHome = useCallback(() => {
+    cancelledRef.current = true;
+    workerRef.current?.postMessage({ type: 'cancel' });
+    setShowLeaveConfirm(false);
+    setMedia(null);
+    setResult(null);
+    setErrorMessage(null);
+    setRemuxError(null);
+    setProgress(IDLE_PROGRESS);
+    extractedWavRef.current = null;
+    setActiveNav('home');
+    uiSound.close();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleNavClick = useCallback(
+    (section: 'home' | 'about') => {
+      if (section === 'home') {
+        if (media) {
+          uiSound.open();
+          setShowLeaveConfirm(true);
+          return;
+        }
+        uiSound.click();
+        setActiveNav('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      uiSound.click();
+      setActiveNav('about');
+      const el = document.getElementById('about');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    },
+    [media]
+  );
+
+  // Allow Esc to dismiss the leave confirmation dialog
+  useEffect(() => {
+    if (!showLeaveConfirm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        uiSound.close();
+        setShowLeaveConfirm(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showLeaveConfirm]);
 
   return (
     <div className="app-shell" id="top">
@@ -535,6 +579,13 @@ export const App: React.FC = () => {
             </nav>
 
             <div className="topbar-right">
+              <span
+                className="nav-saved-pill"
+                title="AI models stay saved on your device after the first run. No re-downloading needed."
+              >
+                <HardDrive size={13} strokeWidth={1.6} aria-hidden="true" />
+                <span>Saved locally</span>
+              </span>
               {totalCachedBytes > 0 && (
                 <button
                   type="button"
@@ -572,6 +623,7 @@ export const App: React.FC = () => {
           disabled={isProcessing}
           errorMessage={!media ? errorMessage : null}
           onFileSelected={handleFileSelected}
+          onRenameMedia={handleRenameMedia}
           onGenerateTestClip={handleGenerateTestClip}
           onClearMedia={handleClearMedia}
           onDemoPlayingChange={setDemoPlaying}
@@ -627,6 +679,47 @@ export const App: React.FC = () => {
 
       <Footer />
       <BootLoader />
+
+      {showLeaveConfirm && (
+        <div
+          className="upi-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="leave-dialog-title"
+          onClick={() => {
+            uiSound.close();
+            setShowLeaveConfirm(false);
+          }}
+        >
+          <div className="confirm-card" onClick={(e) => e.stopPropagation()}>
+            <h2 id="leave-dialog-title" className="confirm-title">
+              Go back to Home?
+            </h2>
+            <p className="confirm-copy">
+              Your current file and cleaned audio will be cleared.
+            </p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => {
+                  uiSound.close();
+                  setShowLeaveConfirm(false);
+                }}
+              >
+                Stay here
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={handleConfirmGoHome}
+              >
+                Go home
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

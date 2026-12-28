@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, HardDrive, TriangleAlert } from 'lucide-react';
+import { Cpu, TriangleAlert } from 'lucide-react';
 import { MODEL_SPECS, PRO_MODELS } from '../engines/engineRegistry';
 import { uiSound } from '../engines/uiSounds';
 import type { CacheStatus, ModelId, WebGpuInfo } from '../types/media';
@@ -73,8 +73,11 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       {!isProSelected ? (
         <div className="model-detail">
           <div className="model-name-row">
-            <h3>{MODEL_SPECS.deepfilternet3.name}</h3>
-            <span className="num model-rate">Best default</span>
+            <div className="model-title-stack">
+              <h3>{MODEL_SPECS.deepfilternet3.name}</h3>
+              <span className="model-engine-sub">{MODEL_SPECS.deepfilternet3.shortName}</span>
+            </div>
+            <span className="num model-rate">Recommended</span>
           </div>
           <p className="model-desc">{MODEL_SPECS.deepfilternet3.description}</p>
           <dl className="model-specs">
@@ -118,12 +121,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     <span className="pro-option-size num">{model.downloadLabel}</span>
                   </div>
                   <div className="pro-option-sub">
-                    <span>
-                      {model.sampleRate === 48000
-                        ? 'Full natural sound'
-                        : 'Voice focused'}
-                    </span>
-                    <span>{cached ? 'Saved on device' : 'Downloads once'}</span>
+                    <span className="model-engine-sub">{model.shortName}</span>
+                    <span>{cached ? 'Saved' : 'Downloads once'}</span>
                   </div>
                 </button>
               );
@@ -185,11 +184,6 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           </div>
         </div>
       )}
-
-      <div className="cache-footnote">
-        <HardDrive size={13} strokeWidth={1.5} aria-hidden="true" />
-        <span>Saved on your device after the first run. No re-downloading needed.</span>
-      </div>
     </div>
   );
 };
