@@ -11,6 +11,7 @@ interface DropZoneProps {
   onFileSelected: (file: File) => void;
   onGenerateTestClip: () => void;
   onClearMedia: () => void;
+  onDemoPlayingChange?: (playing: boolean) => void;
 }
 
 function formatDuration(seconds: number): string {
@@ -27,6 +28,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
   onFileSelected,
   onGenerateTestClip,
   onClearMedia,
+  onDemoPlayingChange,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -177,7 +179,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
         </div>
       </section>
 
-      <SampleShowcase />
+      <SampleShowcase onPlayingChange={onDemoPlayingChange} />
     </div>
   );
 };

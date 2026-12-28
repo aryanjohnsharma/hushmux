@@ -72,6 +72,7 @@ export const App: React.FC = () => {
     getInitialTheme()
   );
   const [activeNav, setActiveNav] = useState<'home' | 'about'>('home');
+  const [demoPlaying, setDemoPlaying] = useState(false);
 
   const workerRef = useRef<Worker | null>(null);
   const extractedWavRef = useRef<{ fileKey: string; wavBytes: ArrayBuffer } | null>(null);
@@ -463,6 +464,7 @@ export const App: React.FC = () => {
           contrast={1.35}
           speed={0.3}
           direction={100}
+          paused={demoPlaying}
         />
       </div>
       <div className="floating-nav-wrap">
@@ -542,6 +544,7 @@ export const App: React.FC = () => {
           onFileSelected={handleFileSelected}
           onGenerateTestClip={handleGenerateTestClip}
           onClearMedia={handleClearMedia}
+          onDemoPlayingChange={setDemoPlaying}
         />
 
         {errorMessage && (

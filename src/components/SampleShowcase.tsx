@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Film, Pause, Play } from 'lucide-react';
 import { DEMO_SHOWCASE } from '../engines/demoSample';
 import { uiSound } from '../engines/uiSounds';
@@ -10,76 +10,144 @@ function formatShortTime(sec: number): string {
   return `${m}:${r.toString().padStart(2, '0')}`;
 }
 
+interface SampleShowcaseProps {
+  onPlayingChange?: (playing: boolean) => void;
+}
+
 /**
- * Adobe Podcast-style 9:16 hero showcase panel.
- * Loads media into ephemeral Blob URLs and places an interaction shield over
- * the video element to disable right-click menus, drag-to-save, PiP, and
- * direct DOM src inspection.
+ * 9:16 hero showcase panel with:
+ * - Sample-accurate Web Audio dual-GainNode A/B engine (zero drift, zero jitter, click-free switch)
+ * - Ephemeral Blob URL video + transparent right-click/drag shield + disabled PiP/download
  */
-export const SampleShowcase: React.FC = () => {
+export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange }) => {
   const [enhanced, setEnhanced] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(DEMO_SHOWCASE.durationSeconds);
-
   const [videoBlobUrl, setVideoBlobUrl] = useState<string>('');
-  const [origBlobUrl, setOrigBlobUrl] = useState<string>('');
-  const [cleanBlobUrl, setCleanBlobUrl] = useState<string>('');
+  const [audioReady, setAudioReady] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const origAudioRef = useRef<HTMLAudioElement | null>(null);
-  const cleanAudioRef = useRef<HTMLAudioElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const seekingRef = useRef(false);
+
+  // Web Audio graph refs for jitter-free, sample-accurate A/B switching
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const origBufRef = useRef<AudioBuffer | null>(null);
+  const cleanBufRef = useRef<AudioBuffer | null>(null);
+  const origSrcRef = useRef<AudioBufferSourceNode | null>(null);
+  const cleanSrcRef = useRef<AudioBufferSourceNode | null>(null);
+  const origGainRef = useRef<GainNode | null>(null);
+  const cleanGainRef = useRef<GainNode | null>(null);
 
   const hasMedia = DEMO_SHOWCASE.configured;
 
-  // Load demo video and audio via fetch -> Blob URL so raw paths are not exposed in DOM src attributes
+  const stopAudioNodes = useCallback(() => {
+    try { origSrcRef.current?.stop(); } catch { /* already stopped */ }
+    try { cleanSrcRef.current?.stop(); } catch { /* already stopped */ }
+    origSrcRef.current?.disconnect();
+    cleanSrcRef.current?.disconnect();
+    origSrcRef.current = null;
+    cleanSrcRef.current = null;
+  }, []);
+
+  // Load video as ephemeral Blob URL & decode both audio tracks once into Web Audio buffers
   useEffect(() => {
     if (!hasMedia) return;
     let active = true;
-    const urls: string[] = [];
+    let blobUrl = '';
 
-    const loadBlob = async (path: string, setter: (url: string) => void) => {
+    const loadVideo = async () => {
       try {
-        const res = await fetch(path, { credentials: 'same-origin' });
+        const res = await fetch(DEMO_SHOWCASE.videoUrl, { credentials: 'same-origin' });
         if (!res.ok) return;
         const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        urls.push(url);
-        if (active) setter(url);
+        blobUrl = URL.createObjectURL(blob);
+        if (active) setVideoBlobUrl(blobUrl);
       } catch {
-        // Silent fallback if aborted.
+        // Ignore aborted fetch.
       }
     };
 
-    void loadBlob(DEMO_SHOWCASE.videoUrl, setVideoBlobUrl);
-    void loadBlob(DEMO_SHOWCASE.originalAudioUrl, setOrigBlobUrl);
-    void loadBlob(DEMO_SHOWCASE.cleanedAudioUrl, setCleanBlobUrl);
+    const loadAudioBuffers = async () => {
+      try {
+        const [origRes, cleanRes] = await Promise.all([
+          fetch(DEMO_SHOWCASE.originalAudioUrl, { credentials: 'same-origin' }),
+          fetch(DEMO_SHOWCASE.cleanedAudioUrl, { credentials: 'same-origin' }),
+        ]);
+        if (!origRes.ok || !cleanRes.ok) return;
+        const [origBytes, cleanBytes] = await Promise.all([
+          origRes.arrayBuffer(),
+          cleanRes.arrayBuffer(),
+        ]);
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AudioCtx();
+        const [origBuf, cleanBuf] = await Promise.all([
+          ctx.decodeAudioData(origBytes),
+          ctx.decodeAudioData(cleanBytes),
+        ]);
+        if (!active) {
+          void ctx.close();
+          return;
+        }
+        audioCtxRef.current = ctx;
+        origBufRef.current = origBuf;
+        cleanBufRef.current = cleanBuf;
+
+        const origGain = ctx.createGain();
+        const cleanGain = ctx.createGain();
+        origGain.gain.value = 0;
+        cleanGain.gain.value = 1;
+        origGain.connect(ctx.destination);
+        cleanGain.connect(ctx.destination);
+        origGainRef.current = origGain;
+        cleanGainRef.current = cleanGain;
+
+        setAudioReady(true);
+      } catch {
+        // Audio decoding failed silently; video still renders.
+      }
+    };
+
+    void loadVideo();
+    void loadAudioBuffers();
 
     return () => {
       active = false;
-      for (const u of urls) URL.revokeObjectURL(u);
+      stopAudioNodes();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      void audioCtxRef.current?.close();
+      audioCtxRef.current = null;
+      origBufRef.current = null;
+      cleanBufRef.current = null;
     };
-  }, [hasMedia]);
+  }, [hasMedia, stopAudioNodes]);
 
-  // Sync mute across dual audio tracks on toggle
+  // Instant, click-free 15ms crossfade between Original and Cleaned GainNodes
   useEffect(() => {
-    if (!hasMedia) return;
-    if (origAudioRef.current) origAudioRef.current.muted = enhanced;
-    if (cleanAudioRef.current) cleanAudioRef.current.muted = !enhanced;
-  }, [enhanced, hasMedia]);
+    const ctx = audioCtxRef.current;
+    const origGain = origGainRef.current;
+    const cleanGain = cleanGainRef.current;
+    if (!ctx || !origGain || !cleanGain) return;
+    const now = ctx.currentTime;
+    origGain.gain.cancelScheduledValues(now);
+    cleanGain.gain.cancelScheduledValues(now);
+    origGain.gain.setTargetAtTime(enhanced ? 0 : 1, now, 0.015);
+    cleanGain.gain.setTargetAtTime(enhanced ? 1 : 0, now, 0.015);
+  }, [enhanced]);
 
-  // Keep audio tracks locked to video clock
+  // Notify parent so heavy background shader pauses while video plays
+  useEffect(() => {
+    onPlayingChange?.(isPlaying);
+  }, [isPlaying, onPlayingChange]);
+
+  // Smooth timeline update loop (read-only! NEVER force-seeks during playback)
   useEffect(() => {
     if (!hasMedia || !isPlaying) return;
     const tick = () => {
       const v = videoRef.current;
-      if (v) {
+      if (v && !seekingRef.current) {
         setCurrentTime(v.currentTime);
-        const o = origAudioRef.current;
-        const c = cleanAudioRef.current;
-        if (o && Math.abs(o.currentTime - v.currentTime) > 0.04) o.currentTime = v.currentTime;
-        if (c && Math.abs(c.currentTime - v.currentTime) > 0.04) c.currentTime = v.currentTime;
       }
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -89,37 +157,60 @@ export const SampleShowcase: React.FC = () => {
     };
   }, [hasMedia, isPlaying]);
 
+  const startAudioAt = useCallback(
+    async (offsetSec: number) => {
+      const ctx = audioCtxRef.current;
+      const origBuf = origBufRef.current;
+      const cleanBuf = cleanBufRef.current;
+      const origGain = origGainRef.current;
+      const cleanGain = cleanGainRef.current;
+      if (!ctx || !origBuf || !cleanBuf || !origGain || !cleanGain) return;
+
+      stopAudioNodes();
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+
+      const safeOffset = Math.max(0, Math.min(offsetSec, Math.min(origBuf.duration, cleanBuf.duration) - 0.02));
+      const startAt = ctx.currentTime + 0.01;
+
+      const oSrc = ctx.createBufferSource();
+      oSrc.buffer = origBuf;
+      oSrc.connect(origGain);
+
+      const cSrc = ctx.createBufferSource();
+      cSrc.buffer = cleanBuf;
+      cSrc.connect(cleanGain);
+
+      origGain.gain.setValueAtTime(enhanced ? 0 : 1, ctx.currentTime);
+      cleanGain.gain.setValueAtTime(enhanced ? 1 : 0, ctx.currentTime);
+
+      oSrc.start(startAt, safeOffset);
+      cSrc.start(startAt, safeOffset);
+      origSrcRef.current = oSrc;
+      cleanSrcRef.current = cSrc;
+    },
+    [enhanced, stopAudioNodes]
+  );
+
   const handleTogglePlay = async () => {
     uiSound.click();
     if (!hasMedia) return;
     const v = videoRef.current;
-    const o = origAudioRef.current;
-    const c = cleanAudioRef.current;
     if (!v || !videoBlobUrl) return;
 
     if (isPlaying) {
       v.pause();
-      o?.pause();
-      c?.pause();
+      stopAudioNodes();
       setIsPlaying(false);
     } else {
-      const t = v.currentTime;
-      if (o) {
-        o.currentTime = t;
-        o.muted = enhanced;
-      }
-      if (c) {
-        c.currentTime = t;
-        c.muted = !enhanced;
-      }
+      const startOffset = v.currentTime >= (duration - 0.05) ? 0 : v.currentTime;
+      if (startOffset === 0) v.currentTime = 0;
       try {
-        await Promise.all([
-          v.play(),
-          o && origBlobUrl ? o.play() : Promise.resolve(),
-          c && cleanBlobUrl ? c.play() : Promise.resolve(),
-        ]);
+        await Promise.all([v.play(), startAudioAt(startOffset)]);
         setIsPlaying(true);
       } catch {
+        stopAudioNodes();
         setIsPlaying(false);
       }
     }
@@ -128,9 +219,11 @@ export const SampleShowcase: React.FC = () => {
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = Number(e.target.value);
     setCurrentTime(next);
-    if (videoRef.current) videoRef.current.currentTime = next;
-    if (origAudioRef.current) origAudioRef.current.currentTime = next;
-    if (cleanAudioRef.current) cleanAudioRef.current.currentTime = next;
+    const v = videoRef.current;
+    if (v) v.currentTime = next;
+    if (isPlaying) {
+      void startAudioAt(next);
+    }
   };
 
   const handleSwitch = (nextEnhanced: boolean) => {
@@ -166,7 +259,7 @@ export const SampleShowcase: React.FC = () => {
               poster={DEMO_SHOWCASE.posterUrl}
               muted
               playsInline
-              preload="metadata"
+              preload="auto"
               draggable={false}
               controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
               disablePictureInPicture
@@ -179,11 +272,9 @@ export const SampleShowcase: React.FC = () => {
               }}
               onEnded={() => {
                 setIsPlaying(false);
-                origAudioRef.current?.pause();
-                cleanAudioRef.current?.pause();
+                stopAudioNodes();
               }}
             />
-            {/* Transparent shield intercepts right-click, long-press, and drag on the video */}
             <div
               className="showcase-shield"
               role="button"
@@ -192,20 +283,6 @@ export const SampleShowcase: React.FC = () => {
               onClick={handleTogglePlay}
               onContextMenu={blockContext}
               onDragStart={blockContext}
-            />
-            <audio
-              ref={origAudioRef}
-              src={origBlobUrl || undefined}
-              preload="auto"
-              controlsList="nodownload"
-              onContextMenu={blockContext}
-            />
-            <audio
-              ref={cleanAudioRef}
-              src={cleanBlobUrl || undefined}
-              preload="auto"
-              controlsList="nodownload"
-              onContextMenu={blockContext}
             />
           </>
         ) : (
@@ -224,7 +301,7 @@ export const SampleShowcase: React.FC = () => {
           type="button"
           className="showcase-play"
           onClick={handleTogglePlay}
-          disabled={!hasMedia || !videoBlobUrl}
+          disabled={!hasMedia || !videoBlobUrl || (!audioReady && hasMedia)}
           aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
         >
           {isPlaying ? (
@@ -240,9 +317,11 @@ export const SampleShowcase: React.FC = () => {
           type="range"
           min={0}
           max={duration || 1}
-          step={0.1}
+          step={0.05}
           value={currentTime}
           disabled={!hasMedia}
+          onPointerDown={() => { seekingRef.current = true; }}
+          onPointerUp={() => { seekingRef.current = false; }}
           onChange={handleSeek}
           aria-label="Sample preview timeline"
           className="showcase-scrubber"
