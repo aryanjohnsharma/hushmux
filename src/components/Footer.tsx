@@ -160,41 +160,14 @@ export const Footer: React.FC = () => {
                 className="featured-project"
                 onClick={() => uiSound.click()}
               >
-                <span className="featured-project-logo" aria-hidden="true">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 220 120"
-                    role="img"
-                    aria-label="SRT Sidecar"
-                    className="featured-project-svg"
-                  >
-                    <text
-                      x="110"
-                      y="54"
-                      textAnchor="middle"
-                      fill="currentColor"
-                      fontFamily="Arial, Helvetica, sans-serif"
-                      fontSize="52"
-                      fontWeight="700"
-                      letterSpacing="-2"
-                    >
-                      SRT
-                    </text>
-                    <text
-                      x="110"
-                      y="102"
-                      textAnchor="middle"
-                      fill="currentColor"
-                      fillOpacity="0.72"
-                      fontFamily="Arial, Helvetica, sans-serif"
-                      fontSize="40"
-                      fontWeight="500"
-                      letterSpacing="-1"
-                    >
-                      Sidecar
-                    </text>
-                  </svg>
-                </span>
+                <img
+                  src="/srt-sidecar-icon.png"
+                  alt="SRT Sidecar logo"
+                  width={48}
+                  height={48}
+                  className="featured-project-logo"
+                  draggable={false}
+                />
                 <div className="featured-project-body">
                   <span className="featured-project-name">
                     <span>SRT Sidecar</span>
