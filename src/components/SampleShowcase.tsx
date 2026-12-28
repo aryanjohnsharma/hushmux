@@ -3,13 +3,6 @@ import { Film, Pause, Play } from 'lucide-react';
 import { DEMO_SHOWCASE } from '../engines/demoSample';
 import { uiSound } from '../engines/uiSounds';
 
-function formatShortTime(sec: number): string {
-  const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${m}:${r.toString().padStart(2, '0')}`;
-}
-
 const DRIFT_RESYNC_SECONDS = 0.08;
 const RESYNC_COOLDOWN_MS = 280;
 
@@ -342,6 +335,51 @@ export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange 
       aria-label="Sample before and after preview"
       onContextMenu={blockContext}
     >
+      <div className="showcase-top-bar">
+        <button
+          type="button"
+          className="showcase-play"
+          onClick={handleTogglePlay}
+          disabled={!hasMedia || !videoBlobUrl || (!audioReady && hasMedia)}
+          aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
+        >
+          {isPlaying ? (
+            <Pause size={15} strokeWidth={1.8} aria-hidden="true" />
+          ) : (
+            <Play size={15} strokeWidth={1.8} aria-hidden="true" />
+          )}
+        </button>
+
+        <div className="showcase-ab-bar">
+          <button
+            type="button"
+            className={`showcase-ab-label${!enhanced ? ' is-active' : ''}`}
+            onClick={() => handleSwitch(false)}
+          >
+            Original
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enhanced}
+            aria-label="Toggle between Original and Cleaned sample audio"
+            className={`pill-switch${enhanced ? ' is-on' : ''}`}
+            onClick={() => handleSwitch(!enhanced)}
+          >
+            <span className="pill-switch-knob" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className={`showcase-ab-label${enhanced ? ' is-active is-accent' : ''}`}
+            onClick={() => handleSwitch(true)}
+          >
+            Cleaned
+          </button>
+        </div>
+      </div>
+
       <div
         className="showcase-viewport showcase-protected"
         onContextMenu={blockContext}
@@ -415,22 +453,6 @@ export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange 
       </div>
 
       <div className="showcase-transport">
-        <button
-          type="button"
-          className="showcase-play"
-          onClick={handleTogglePlay}
-          disabled={!hasMedia || !videoBlobUrl || (!audioReady && hasMedia)}
-          aria-label={isPlaying ? 'Pause sample preview' : 'Play sample preview'}
-        >
-          {isPlaying ? (
-            <Pause size={16} strokeWidth={1.8} aria-hidden="true" />
-          ) : (
-            <Play size={16} strokeWidth={1.8} aria-hidden="true" />
-          )}
-        </button>
-
-        <span className="showcase-time num">{formatShortTime(currentTime)}</span>
-
         <input
           type="range"
           min={0}
@@ -454,37 +476,6 @@ export const SampleShowcase: React.FC<SampleShowcaseProps> = ({ onPlayingChange 
           className="showcase-scrubber"
           style={{ '--fader-pct': `${pct}%` } as React.CSSProperties}
         />
-
-        <span className="showcase-time num">{formatShortTime(duration)}</span>
-      </div>
-
-      <div className="showcase-ab-bar">
-        <button
-          type="button"
-          className={`showcase-ab-label${!enhanced ? ' is-active' : ''}`}
-          onClick={() => handleSwitch(false)}
-        >
-          Original
-        </button>
-
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enhanced}
-          aria-label="Toggle between Original and Cleaned sample audio"
-          className={`pill-switch${enhanced ? ' is-on' : ''}`}
-          onClick={() => handleSwitch(!enhanced)}
-        >
-          <span className="pill-switch-knob" aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          className={`showcase-ab-label${enhanced ? ' is-active is-accent' : ''}`}
-          onClick={() => handleSwitch(true)}
-        >
-          Cleaned
-        </button>
       </div>
     </aside>
   );
