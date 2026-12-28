@@ -2068,8 +2068,12 @@
   .pill-switch-knob,
   .site-footer,
   .footer-btn,
-  .footer-legal-pill {
+  .footer-legal-pill,
+  .boot-loader,
+  .boot-loader-mark-wrap,
+  .boot-loader-fill {
     transition: none;
+    animation: none;
   }
 
   .dropzone-icon svg {
@@ -2079,5 +2083,130 @@
   .site-footer {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Founder-level 2-second lazy boot loader */
+.boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  contain: layout style;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
+}
+
+.boot-loader.is-exiting {
+  opacity: 0;
+  transform: scale(1.015);
+  pointer-events: none;
+}
+
+.boot-loader-grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 160px;
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.boot-loader-glow {
+  position: absolute;
+  width: min(56vw, 480px);
+  height: min(56vw, 480px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent) 16%, transparent) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.boot-loader-core {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  width: min(260px, 72vw);
+}
+
+.boot-loader-mark-wrap {
+  width: 112px;
+  height: 82px;
+  animation: boot-mark-in 680ms var(--ease-out) both;
+}
+
+.boot-loader-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-ink);
+  -webkit-mask-image: url("/logo.png");
+  mask-image: url("/logo.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.boot-loader-track {
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-rule);
+}
+
+.boot-loader-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.boot-loader-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.boot-loader-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.boot-loader-pct {
+  font-family: var(--font-outlier);
+  color: var(--color-ink-2);
+}
+
+@keyframes boot-mark-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

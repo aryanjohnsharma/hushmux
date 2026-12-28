@@ -22,6 +22,6 @@ export default defineConfig({
     format: 'es',
   },
   build: {
-    target: 'es2022',
+    target: ['es2022', 'chrome111', 'firefox115', 'safari16.4'],
   },
 });

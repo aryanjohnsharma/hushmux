@@ -7,6 +7,7 @@ import { WaveformABPlayer } from './components/WaveformABPlayer';
 import { ProcessingLog } from './components/ProcessingLog';
 import { ExportBar } from './components/ExportBar';
 import { Footer } from './components/Footer';
+import { BootLoader } from './components/BootLoader';
 import PatternWaves from './components/PatternWaves';
 import { clearModelCache, formatBytes, getModelCacheStatuses } from './engines/cache';
 import {
@@ -607,6 +608,7 @@ export const App: React.FC = () => {
       </main>
 
       <Footer />
+      <BootLoader />
     </div>
   );
 };
