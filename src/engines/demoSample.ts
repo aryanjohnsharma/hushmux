@@ -15,15 +15,19 @@ export interface DemoShowcaseConfig {
   videoUrl: string;
   originalAudioUrl: string;
   cleanedAudioUrl: string;
+  originalAudioSyncUrl?: string;
+  cleanedAudioSyncUrl?: string;
   posterUrl?: string;
 }
 
 export const DEMO_SHOWCASE: DemoShowcaseConfig = {
   configured: true,
   label: 'sample.mp4',
-  durationSeconds: 4.88,
+  durationSeconds: 4.87,
   videoUrl: '/demo/sample.mp4',
   originalAudioUrl: '/demo/sample-original.mp3',
   cleanedAudioUrl: '/demo/sample-cleaned.mp3',
+  originalAudioSyncUrl: '/demo/sample-original.flac',
+  cleanedAudioSyncUrl: '/demo/sample-cleaned.flac',
   posterUrl: '/demo/sample-poster.jpg',
 };
